@@ -27,6 +27,10 @@ set -l _dc_gga_config_home $HOME/.config
 set -q XDG_CONFIG_HOME[1]; and test -n "$XDG_CONFIG_HOME"; and set _dc_gga_config_home $XDG_CONFIG_HOME
 test -d $_dc_gga_config_home/gga/bin; and fish_add_path --global --move $_dc_gga_config_home/gga/bin
 
+# gentle-ai managed OpenCode launcher (background subagents): same rule as the gga shim,
+# it must precede ~/.local/bin (the real opencode).
+test -d $HOME/.gentle-ai/bin; and fish_add_path --global --move $HOME/.gentle-ai/bin
+
 if status is-interactive
     command -q zoxide; and zoxide init fish | source
 end
