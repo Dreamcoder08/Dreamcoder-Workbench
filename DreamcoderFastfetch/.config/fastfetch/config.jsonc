@@ -9,7 +9,6 @@
     "logo": {
         "source": "~/.config/dreamcoder/Dreamcoder01.jpg",
         "type": "kitty",
-        "cache": "regen",
         "height": 14,
          "padding": {
             "top": 1,
