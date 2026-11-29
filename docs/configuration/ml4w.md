@@ -113,6 +113,21 @@ palette into every Quickshell `colors.json` copy whose app directory exists
 override with `DREAMCODER_ML4W_COLORS`, a `:`-separated list), and a mode switch
 asks both Quickshell instances to reload it (`qs ipc call theme-manager reload`).
 
+Legibility is held at WCAG AA over any wallpaper, measured on the rendered bar:
+
+| Surface | ML4W default | Dreamcoder | Light | Dark |
+|---|---|---|---|---|
+| Fill opacity (`~/.config/ml4w/settings/quickshell-opacity`) | 50% | `panel_rgba` alpha: 96% / 92% | accent ≥ 6.09:1 | accent ≥ 9.9:1 |
+| Empty workspace numbers (`WorkspacesModule.qml`) | 45% | 70% | 2.87 → 6.2:1 | 3.77 → 8.1:1 |
+
+At 50% the accent falls to 1.7:1 (Light) and 2.0:1 (Dark) over a black or
+white wallpaper. The sync writes the opacity from the panel token on every
+mode change (override the path with `DREAMCODER_ML4W_QS_OPACITY`), so the
+sidebar's Opacity slider is reset on the next sync. `apply-ml4w-hooks.sh`
+raises the empty workspace opacity in the ML4W module; an upgrade restores 45%,
+so re-run it (or `dreamcoder repair`). Override the module path with
+`ML4W_QS_WORKSPACES`.
+
 `tests/ml4w/keybindings_variant.bats` fails on any new collision between the
 variant and the profile; there are no exceptions. The profile owns
 `SUPER + SHIFT + arrows` (move window), so the variant's keyboard resize sits on

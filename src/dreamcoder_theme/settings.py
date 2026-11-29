@@ -63,6 +63,8 @@ class ThemePaths:
     # ML4W Quickshell colour copies (status bar, sidebar, dock, power menu);
     # each is written only where its app directory exists.
     ml4w_colors: tuple[Path, ...] | None = None
+    # ML4W's shared Quickshell fill opacity, driven by the panel token.
+    ml4w_quickshell_opacity: Path | None = None
     gtk3_canonical: Path | None = None
     gtk3_state: Path | None = None
     gtk4_config: Path | None = None
@@ -192,6 +194,12 @@ def theme_paths() -> ThemePaths:
         ).expanduser(),
         gentle_shell_settings=gentle_shell_home / "settings.json",
         ml4w_colors=_ml4w_colors_paths(config_home, data_home),
+        ml4w_quickshell_opacity=Path(
+            os.environ.get(
+                "DREAMCODER_ML4W_QS_OPACITY",
+                config_home / "ml4w/settings/quickshell-opacity",
+            )
+        ),
         wallpaper=Path(os.environ.get("DREAMCODER_WALLPAPER", "")),
         tokens_file=Path(
             os.environ.get("DREAMCODER_TOKENS", ROOT / "DreamcoderThemes/dreamcoder/tokens.json")

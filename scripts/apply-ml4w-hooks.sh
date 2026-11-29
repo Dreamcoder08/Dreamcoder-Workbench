@@ -56,6 +56,7 @@ LISTENER_BEGIN_MARK='# >>> Dreamcoder listener hook >>>'
 LISTENER_END_MARK='# <<< Dreamcoder listener hook <<<'
 MATUGEN_CONFIG="${MATUGEN_CONFIG:-${HOME}/.config/matugen/config.toml}"
 MATUGEN_OFF_PREFIX='#dreamcoder-off# '
+ML4W_QS_WORKSPACES="${ML4W_QS_WORKSPACES:-${HOME}/.config/quickshell/StatusbarApp/WorkspacesModule.qml}"
 # Matugen templates whose output is a file Dreamcoder owns. swaync/colors.css is a symlink
 # to waybar/colors.css, so its template lands on the same file. The colorsjson/ml4w_*
 # templates are the Quickshell colour copies the theme sync writes (sync_ml4w_colors).
@@ -249,6 +250,38 @@ hook_matugen_config() {
   printf '✓ Matugen templates for Dreamcoder-owned files disabled: %s\n' "${MATUGEN_CONFIG}"
 }
 
+# ML4W dims empty workspaces to 45% opacity: their numbers then sit at 2.9:1 on
+# Dreamcoder Light, below WCAG AA (4.5:1). 70% clears AA in both modes (6.2:1
+# Light, 8.1:1 Dark) and still reads dimmer than the occupied workspaces. The
+# module ships with ML4W, so upgrades restore 45%; re-run this script then.
+hook_qs_workspaces() {
+  local upstream='containsMouse) ? 1 : 0.45'
+  local dreamcoder='containsMouse) ? 1 : 0.7 // Dreamcoder: WCAG AA, see apply-ml4w-hooks.sh'
+  if [[ ! -f "${ML4W_QS_WORKSPACES}" ]]; then
+    printf '✓ Quickshell workspaces module absent, skipped\n'
+    return 0
+  fi
+  if grep -qF "${dreamcoder}" "${ML4W_QS_WORKSPACES}"; then
+    printf '✓ Quickshell empty workspace opacity already current\n'
+    return 0
+  fi
+  if ! grep -qF "${upstream}" "${ML4W_QS_WORKSPACES}"; then
+    printf '⚠ Quickshell empty workspace opacity not found, left untouched: %s\n' "${ML4W_QS_WORKSPACES}" >&2
+    return 0
+  fi
+  local updated
+  updated="$(UPSTREAM="${upstream}" DREAMCODER="${dreamcoder}" awk '
+    { i = index($0, ENVIRON["UPSTREAM"]) }
+    i && substr($0, i + length(ENVIRON["UPSTREAM"])) ~ /^[ \t]*$/ {
+      $0 = substr($0, 1, i - 1) ENVIRON["DREAMCODER"]
+    }
+    { print }
+  ' "${ML4W_QS_WORKSPACES}")"
+  # Write through the path so the ML4W profile symlink stays a symlink.
+  printf '%s\n' "${updated}" >"${ML4W_QS_WORKSPACES}"
+  printf '✓ Quickshell empty workspaces raised to 70%% opacity: %s\n' "${ML4W_QS_WORKSPACES}"
+}
+
 hook_waypaper() {
   if [[ ! -f "${WAYPAPER_CONFIG}" ]]; then
     printf '✓ waypaper config absent (not used by ML4W 2.17), skipped\n'
@@ -275,6 +308,7 @@ hook_ml4w_runner
 hook_gtk_listener
 hook_matugen_config
 hook_waypaper
+hook_qs_workspaces
 
 "${DREAMCODER_DOTS_DIR}/scripts/theme-auto.sh"
 printf '✓ Dreamcoder ML4W hooks applied\n'

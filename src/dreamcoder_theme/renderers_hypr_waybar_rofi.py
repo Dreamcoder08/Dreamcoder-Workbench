@@ -288,6 +288,17 @@ def ml4w_colors_json_content(c: dict[str, str]) -> str:
     return json.dumps(colors, indent=2) + "\n"
 
 
+def ml4w_quickshell_opacity_content(c: dict[str, str]) -> str:
+    """Percentage for ML4W's quickshell-opacity from the Dreamcoder panel token.
+
+    The Quickshell bar, sidebar, dock and power menu blend their fill over the
+    wallpaper. ML4W's 50% default drops accent text below 2:1 over a dark
+    wallpaper; the panel token's alpha keeps it above WCAG AA over any image.
+    """
+    alpha = float(c["panel_rgba"].rstrip(")").split(",")[-1])
+    return f"{round(alpha * 100)}\n"
+
+
 def rofi_matugen_content(c: dict[str, str]) -> str:
     """Generate Rofi colors.rasi using ML4W/Matugen variable names.
 
