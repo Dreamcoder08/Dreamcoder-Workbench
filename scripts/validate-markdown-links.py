@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # Directories skipped anywhere in the tree (vendored, generated, or local).
 SKIP_DIRS = {
     ".git",
+    ".tmp",
     ".venv",
     "node_modules",
     "dist",
