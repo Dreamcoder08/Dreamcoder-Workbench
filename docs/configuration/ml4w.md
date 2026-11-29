@@ -206,9 +206,11 @@ After every ML4W upgrade:
 3. **Installs** toggle script (`dreamcoder-toggle-theme.sh`) to `~/.config/hypr/scripts/`
 4. **Routes** the optional `~/.config/ml4w/scripts/ml4w-network` menu through
    `~/.local/bin/dreamcoder-nmtui`, installed first. Only the two bare `nmtui`
-   calls in the recognized NetworkManager start/check script are replaced;
-   comments and formatting remain intact. Custom scripts, symlinks and conflicting
-   launchers are skipped with a warning. The original route is backed up to
+   calls in a recognized NetworkManager start/check script (the legacy body or
+   the ML4W 2.16 to 2.17.1 body) are replaced; comments and formatting remain
+   intact. Custom scripts, symlinks and conflicting launchers are skipped with a
+   warning; a stow link that resolves to the repository launcher is the managed
+   install and is accepted. The original route is backed up to
    `ml4w-network.bak` only when patched; existing backups are preserved.
    Re-running setup repairs a missing launcher without rewriting an already
    patched route. Re-run setup after an ML4W upgrade to restore the route.

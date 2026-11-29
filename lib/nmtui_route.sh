@@ -14,11 +14,25 @@ data = path.read_bytes()
 launcher = b'"${HOME}/.local/bin/dreamcoder-nmtui"'
 lines = [line.strip() for line in data.splitlines()
          if line.strip() and not line.lstrip().startswith(b'#')]
-expected = [b'if systemctl is-active --quiet NetworkManager; then', b'nmtui',
-            b'else', b'sudo systemctl start NetworkManager', b'if [ $? -eq 0 ]; then',
-            b'nmtui', b'else', b'echo "NetworkManager could not start"', b'fi', b'fi']
+known_bodies = [
+    # Legacy ML4W body.
+    ['if systemctl is-active --quiet NetworkManager; then', 'nmtui',
+     'else', 'sudo systemctl start NetworkManager', 'if [ $? -eq 0 ]; then',
+     'nmtui', 'else', 'echo "NetworkManager could not start"', 'fi', 'fi'],
+    # ML4W 2.16 to 2.17.1 body.
+    ['SERVICE="NetworkManager"',
+     'if systemctl is-active --quiet "$SERVICE"; then',
+     'echo "✅ $SERVICE is already running."', 'nmtui', 'else',
+     'echo "⚠️  $SERVICE is not running. Attempting to start it..."',
+     'sudo systemctl enable "$SERVICE"', 'sudo systemctl start "$SERVICE"',
+     'if systemctl is-active --quiet "$SERVICE"; then',
+     'echo "✅ $SERVICE was successfully started."', 'nmtui', 'else',
+     'echo "❌ Failed to start $SERVICE. You may need to check \'journalctl -xe\' for errors."',
+     'exit 1', 'fi', 'fi'],
+]
+known = [[line.encode() for line in body] for body in known_bodies]
 normalized = [b'nmtui' if line == launcher else line for line in lines]
-if normalized != expected:
+if normalized not in known:
     print('unknown')
 elif sys.argv[2] == 'write':
     path.write_bytes(re.sub(rb'(?m)^([ \t]*)nmtui([ \t]*\r?)$',
@@ -56,8 +70,15 @@ install_nmtui_route() {
     warn "Unrecognized ML4W network script, skipped: ${route}"
     return 0
   fi
-  if [[ -L "${launcher}" ]] || { [[ -e "${launcher}" ]] &&
-    { [[ ! -f "${launcher}" ]] || ! cmp -s "${source_file}" "${launcher}"; }; }; then
+  # A stow link to the repository launcher is the managed install, not a
+  # personal file; any other symlink still counts as a conflict.
+  local stowed=false
+  if [[ -L "${launcher}" && -x "${launcher}" &&
+    "$(realpath -e -- "${launcher}" 2>/dev/null)" == "$(realpath -e -- "${source_file}")" ]]; then
+    stowed=true
+  fi
+  if [[ "${stowed}" == false ]] && { [[ -L "${launcher}" ]] || { [[ -e "${launcher}" ]] &&
+    { [[ ! -f "${launcher}" ]] || ! cmp -s "${source_file}" "${launcher}"; }; }; }; then
     warn "Conflicting nmtui launcher, skipped: ${launcher}"
     return 0
   fi
