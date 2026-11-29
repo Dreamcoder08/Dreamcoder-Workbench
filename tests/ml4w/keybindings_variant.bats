@@ -1,8 +1,8 @@
 # ============================================================================
 # BATS tests: ml4w_assets/hypr/conf/keybindings/dreamcoder.lua
 # ============================================================================
-# The curated variant tracks upstream ML4W default.lua (tag 2.17) minus the
-# binds the machine profile owns. These checks keep it aligned with the 2.17
+# The curated variant tracks upstream ML4W default.lua (tag 2.17.1) minus the
+# binds the machine profile owns. These checks keep it aligned with the 2.17.1
 # layout and free of collisions with the profile.
 
 load '../helpers/setup'
@@ -31,6 +31,13 @@ capture_command() {
 @test "keybindings variant: SUPER+W opens the 2.17 wallpaper carousel" {
   capture_command 'SUPER + W'
   [ "$output" = '~/.config/ml4w/scripts/ml4w-wallpaper-app --carousel' ]
+}
+
+@test "keybindings variant: SUPER+SHIFT+ALT+S copies an instant area screenshot (2.17.1)" {
+  capture_command 'SUPER + SHIFT + ALT + S'
+  [ "$output" = '~/.config/hypr/scripts/screenshot.sh --instant-area-copy' ]
+  capture_command 'SUPER + ALT + S'
+  [ "$output" = '~/.config/hypr/scripts/screenshot.sh --instant-area' ]
 }
 
 @test "keybindings variant: SUPER+CTRL+RETURN uses the supported launcher entry point" {

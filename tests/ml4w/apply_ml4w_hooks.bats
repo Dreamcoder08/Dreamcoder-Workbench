@@ -2,9 +2,9 @@
 # ============================================================================
 # Tests for scripts/apply-ml4w-hooks.sh
 # ============================================================================
-# Primary target is ML4W's wallpaper runner. The fixture is ML4W tag 2.17's
-# dotfiles/.config/ml4w/scripts/ml4w-wallpaper (upstream 9ead14e, trailing
-# whitespace trimmed). ML4W upgrades overwrite that file, so the hook must be
+# Primary target is ML4W's wallpaper runner. The fixture is ML4W tag 2.17.1's
+# dotfiles/.config/ml4w/scripts/ml4w-wallpaper (upstream f67f081, byte-identical
+# to 2.17, trailing whitespace trimmed). ML4W upgrades overwrite that file, so the hook must be
 # re-appliable: replaced on every run, never duplicated. At 2.17 the runner
 # writes its cache only when theming runs and accepts `--transition TYPE`; the
 # hook itself still rewrites the same cache file, so `--skip-theming` keeps it
@@ -15,14 +15,14 @@
 # unescaped `&` re-inserts the matched line and corrupts the config.
 #
 # The GTK theme listener and Matugen config fixtures are read-only copies of
-# ML4W 2.17's shipped files (byte-identical to 2.16.1, trailing whitespace
+# ML4W 2.17.1's shipped files (byte-identical to 2.16.1 and 2.17, trailing whitespace
 # trimmed). The listener runs Matugen over the wallpaper on every gtk
 # settings.ini change; the hook restores Dreamcoder colours right after each
 # Matugen call.
 
-RUNNER_FIXTURE="${BATS_TEST_DIRNAME}/../fixtures/ml4w/ml4w-wallpaper-2.17"
-LISTENER_FIXTURE="${BATS_TEST_DIRNAME}/../fixtures/ml4w/gtk-theme-switcher-2.17"
-MATUGEN_FIXTURE="${BATS_TEST_DIRNAME}/../fixtures/ml4w/matugen-config-2.17.toml"
+RUNNER_FIXTURE="${BATS_TEST_DIRNAME}/../fixtures/ml4w/ml4w-wallpaper-2.17.1"
+LISTENER_FIXTURE="${BATS_TEST_DIRNAME}/../fixtures/ml4w/gtk-theme-switcher-2.17.1"
+MATUGEN_FIXTURE="${BATS_TEST_DIRNAME}/../fixtures/ml4w/matugen-config-2.17.1.toml"
 
 setup() {
     TEST_DIR="$(mktemp -d)"

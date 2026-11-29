@@ -1,17 +1,17 @@
 {
   "version": 1,
   "provenance": {
-    "verified_on": "2026-11-09T19:27:46Z",
-    "method": "Resolved ML4W tag 2.17 with git ls-remote: 9ead14e78a9bff5f1ae7df3aec7a775730cf4431, with no peeled tag ref returned. Verified release notes at https://github.com/mylinuxforwork/dotfiles/releases/tag/2.17 and shipped interfaces at that commit. Gentleman.Dots retains its 2026-09-30 main HEAD verification and pin; it was not re-resolved. No ref was ever filled without verification.",
-    "command": "git ls-remote https://github.com/mylinuxforwork/dotfiles.git refs/tags/2.17 'refs/tags/2.17^{}'"
+    "verified_on": "2026-11-29T16:07:50Z",
+    "method": "Resolved ML4W tag 2.17.1 with git ls-remote: f67f0811293f882656af53224ba9be5b2362521b, with no peeled tag ref returned. Verified release notes at https://github.com/mylinuxforwork/dotfiles/releases/tag/2.17.1 and shipped interfaces at that commit. Gentleman.Dots retains its 2026-09-30 main HEAD verification and pin; it was not re-resolved. No ref was ever filled without verification.",
+    "command": "git ls-remote https://github.com/mylinuxforwork/dotfiles.git refs/tags/2.17.1 'refs/tags/2.17.1^{}'"
   },
   "upstreams": {
     "ml4w": {
       "name": "ML4W (Hyprland desktop dotfiles)",
       "url": "https://github.com/mylinuxforwork/dotfiles.git",
       "status": "pinned",
-      "pinned_ref": "9ead14e78a9bff5f1ae7df3aec7a775730cf4431",
-      "verified_on": "2026-11-09T19:27:46Z"
+      "pinned_ref": "f67f0811293f882656af53224ba9be5b2362521b",
+      "verified_on": "2026-11-29T16:07:50Z"
     },
     "gentleman-dots": {
       "name": "Gentleman.Dots (shell / editor / terminal base configuration)",

@@ -75,12 +75,12 @@ updates, so custom bindings live in a separate **variant**. `conf/keybinding.lua
 If you add a keybinding, add it to the profile JSON and re-run the generator —
 never to `dreamcoder.lua` unless it is a native-only bind.
 
-### Tracking upstream `default.lua` (ML4W 2.17)
+### Tracking upstream `default.lua` (ML4W 2.17.1)
 
 `dreamcoder.lua` follows upstream `default.lua` minus the profile-owned binds.
 The verified release pin and upstream sources are recorded in the
 [source manifest](../sources.md). The integration retains the earlier entry
-points and ports the 2.17 changes:
+points and ports the 2.17 and 2.17.1 changes:
 
 | Upstream change | In `dreamcoder.lua` |
 | --- | --- |
@@ -94,6 +94,7 @@ points and ports the 2.17 changes:
 | Wallpaper carousel `SUPER + W` (2.17) | Ported: `ml4w-wallpaper-app --carousel` |
 | Hypr App Switcher `ALT + Tab` / `ALT + SHIFT + Tab` (2.17) | Ported: `qs -p ~/.local/share/hypr-app-switcher ipc call app-switcher next` / `prev` |
 | Workspace scroll throttle (2.17) | Ported: one workspace per 200 ms, with `binds.pass_mouse_when_bound = false` and `binds.scroll_event_delay = 1`, so a fast wheel does not overshoot or reach the focused window |
+| Instant area copy `SUPER + SHIFT + ALT + S` (2.17.1) | Ported: `screenshot.sh --instant-area-copy`; `SUPER + ALT + S` still saves the area |
 
 Waybar and Rofi remain supported, not obsolete: ML4W's statusbar dispatcher
 selects Waybar or Quickshell, and `ml4w-launcher` selects Walker or Rofi with a
@@ -258,10 +259,10 @@ DreamcoderProfiles/dreamcoder/
 └── asus-vivobook15.json       # ASUS VivoBook 15 profile (all Fn keys)
 
 tests/ml4w/
-├── apply_ml4w_hooks.bats      # wallpaper + GTK listener hooks (ML4W 2.17 fixtures)
+├── apply_ml4w_hooks.bats      # wallpaper + GTK listener hooks (ML4W 2.17.1 fixtures)
 ├── args.bats                  # script argument handling
 ├── generate_custom_lua.bats   # generator, incl. the dreamcoder-colors loader
-├── keybindings_variant.bats   # dreamcoder.lua vs ML4W 2.17 and the profile
+├── keybindings_variant.bats   # dreamcoder.lua vs ML4W 2.17.1 and the profile
 ├── ml4w_managed.bats          # ML4W ownership + colour-file predicates
 ├── nmtui_route.bats           # safe optional network-menu route installation
 ├── setup_hyprland.bats        # orchestrator
@@ -270,7 +271,7 @@ tests/ml4w/
 
 tests/fixtures/ml4w/
 ├── capture-keybindings.lua    # recording Hyprland stub for the variant
-├── gtk-theme-switcher-2.17    # upstream listener at tag 2.17 (9ead14e)
-├── matugen-config-2.17.toml   # upstream Matugen config at tag 2.17
-└── ml4w-wallpaper-2.17        # upstream runner at tag 2.17
+├── gtk-theme-switcher-2.17.1  # upstream listener at tag 2.17.1 (f67f081)
+├── matugen-config-2.17.1.toml # upstream Matugen config at tag 2.17.1
+└── ml4w-wallpaper-2.17.1      # upstream runner at tag 2.17.1
 ```
