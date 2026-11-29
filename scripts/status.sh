@@ -15,11 +15,18 @@ gtk_mode() {
 }
 starship_bg() { grep -m1 '^bg = ' "${CONFIG_HOME}/starship.toml" 2>/dev/null | sed 's/.*= "//;s/".*//'; }
 file_mode() { if grep -qi 'Dreamcoder Light' "$1" 2>/dev/null; then printf light; elif grep -qiE 'Dreamcoder (Dark|Anthracite)' "$1" 2>/dev/null; then printf dark; else printf unknown; fi; }
-bg_mode() { case "${1,,}" in
-  '#15100d' | '#13100d' | '#101216' | '#070a13') printf dark ;;
-  '#f3eadc' | '#f8f2ea' | '#f6f1e8' | '#f7f5f0') printf light ;;
-  *) printf unknown ;;
-  esac }
+# Classify a background by WCAG relative luminance instead of matching palette
+# hexes, so any Dreamcoder palette (current or future) is recognised.
+bg_mode() {
+  local hex="${1#\#}"
+  if [[ ! "${hex}" =~ ^[0-9a-fA-F]{6}$ ]]; then printf unknown; return; fi
+  awk -v r=$((16#${hex:0:2})) -v g=$((16#${hex:2:2})) -v b=$((16#${hex:4:2})) '
+    function lin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ^ 2.4 }
+    BEGIN {
+      l = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+      print (l < 0.2 ? "dark" : (l > 0.5 ? "light" : "unknown"))
+    }'
+}
 check() {
   local name="$1" actual="$2"
   if [[ "${actual}" == "${EXPECTED}" ]]; then printf '✓ %s=%s\n' "${name}" "${actual}"; else
