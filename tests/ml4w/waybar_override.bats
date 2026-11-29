@@ -206,6 +206,11 @@ restart_waybar() {
   fi
   printf 'restart %s\n' "${MODE}" >>"${EVENTS}"
 }
+reload_swaync() {
+  # swaync reads Waybar's colours: reload only after they point at this mode.
+  [[ "$(readlink "${HOME}/.config/waybar/colors.css")" == "colors-${MODE}.css" ]] || return 1
+  printf 'swaync %s\n' "${MODE}" >>"${EVENTS}"
+}
 SH
   cat >"${FIXTURE_DOTS}/scripts/apply-system-mode.sh" <<'SH'
 #!/usr/bin/env bash
@@ -261,7 +266,7 @@ assert_mode_chain() {
   ln -s "${HOME}/personal.css" "${style}/personal.css"
   run_mode_fixture "${mode}"
   [ "$status" -eq 0 ]
-  [ "$(cat "${EVENTS}")" = "$(printf 'sync %s\nsystem %s\nrestart %s' "${mode}" "${mode}" "${mode}")" ]
+  [ "$(cat "${EVENTS}")" = "$(printf 'sync %s\nsystem %s\nrestart %s\nswaync %s' "${mode}" "${mode}" "${mode}" "${mode}")" ]
   cmp "${HOME}/bridge-${mode}.css" "${HOME}/.config/waybar/colors.css"
   [ "$(cat "${style}/style-custom.css")" = "$(expected_override)" ]
   [ "$(cat "${HOME}/.config/waybar/colors-${other}.css")" = "unwritten ${other}" ]
@@ -269,7 +274,7 @@ assert_mode_chain() {
   make_ml4w_layout ml4w-custom /ml4w-custom/default
   run_mode_fixture "${other}"
   [ "$status" -eq 0 ]
-  [ "$(cat "${EVENTS}")" = "$(printf 'sync %s\nsystem %s\nrestart %s\nsync %s\nsystem %s\nrestart %s' "${mode}" "${mode}" "${mode}" "${other}" "${other}" "${other}")" ]
+  [ "$(cat "${EVENTS}")" = "$(printf 'sync %s\nsystem %s\nrestart %s\nswaync %s\nsync %s\nsystem %s\nrestart %s\nswaync %s' "${mode}" "${mode}" "${mode}" "${mode}" "${other}" "${other}" "${other}" "${other}")" ]
   cmp "${HOME}/bridge-${mode}.css" "${HOME}/.config/waybar/colors-${mode}.css"
   cmp "${HOME}/bridge-${other}.css" "${HOME}/.config/waybar/colors.css"
   [ "$(cat "${HOME}/.config/waybar/themes/ml4w-custom/default/style-custom.css")" = "$(expected_override)" ]
@@ -307,7 +312,7 @@ assert_mode_chain() {
   ln -s "${HOME}/absent-personal.css" "${target}"
   run_mode_fixture dark 0
   [ "$status" -eq 0 ]
-  [ "$(cat "${EVENTS}")" = "$(printf 'sync dark\nsystem dark\nrestart dark')" ]
+  [ "$(cat "${EVENTS}")" = "$(printf 'sync dark\nsystem dark\nrestart dark\nswaync dark')" ]
   [ "$(readlink "${target}")" = "${HOME}/absent-personal.css" ]
   [ ! -e "${HOME}/absent-personal.css" ]
 }
