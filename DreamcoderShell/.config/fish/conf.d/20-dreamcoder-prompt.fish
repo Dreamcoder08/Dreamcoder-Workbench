@@ -1,5 +1,9 @@
 if status is-interactive
     functions -e fish_prompt 2>/dev/null
+    # Without this, starship's transient prompt prints a hard-coded green ❯.
+    function starship_transient_prompt_func
+        starship module character
+    end
     command -q starship; and starship init fish | source
     functions -q enable_transience; and enable_transience
 
@@ -8,7 +12,7 @@ if status is-interactive
     function fish_prompt
         set -l cache "$HOME/.cache/dreamcoder/cursor-cli.env"
         if test -f "$cache"
-            set -l cached (grep DREAMCODER_THEME_MODE "$cache" | cut -d= -f2 | string replace -a '"' '')
+            set -l cached (string match -rg '^(?:export )?DREAMCODER_THEME_MODE="?(light|dark)"?$' <"$cache")[1]
             if test -n "$cached" -a "$cached" != "$DREAMCODER_THEME_MODE"
                 set -gx DREAMCODER_THEME_MODE "$cached"
                 set -l td "$DREAMCODER_DOTS_DIR/themes/dreamcoder"

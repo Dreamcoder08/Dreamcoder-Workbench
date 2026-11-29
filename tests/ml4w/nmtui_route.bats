@@ -156,6 +156,42 @@ PY
 hyprctl reload' ]]
 }
 
+@test "nmtui route: routes the ML4W 2.16-2.17.1 network script" {
+  # Verbatim upstream dotfiles/.config/ml4w/scripts/ml4w-network (2.16 to 2.17.1).
+  cat >"${ROUTE}" <<'SCRIPT'
+#!/usr/bin/env bash
+
+SERVICE="NetworkManager"
+
+if systemctl is-active --quiet "$SERVICE"; then
+    echo "✅ $SERVICE is already running."
+    nmtui
+else
+    echo "⚠️  $SERVICE is not running. Attempting to start it..."
+    sudo systemctl enable "$SERVICE"
+    sudo systemctl start "$SERVICE"
+    if systemctl is-active --quiet "$SERVICE"; then
+        echo "✅ $SERVICE was successfully started."
+        nmtui
+    else
+        echo "❌ Failed to start $SERVICE. You may need to check 'journalctl -xe' for errors."
+        exit 1
+    fi
+fi
+SCRIPT
+  cp "${ROUTE}" "${TEST_TEMP_HOME}/original"
+  apply_setup
+  [[ "${output}" == *"ML4W network route installed:"* ]]
+  cmp "${ROUTE}.bak" "${TEST_TEMP_HOME}/original"
+  python3 - "${TEST_TEMP_HOME}/original" "${ROUTE}" <<'PY'
+import pathlib, sys
+original, actual = (pathlib.Path(p).read_bytes() for p in sys.argv[1:])
+assert actual == original.replace(b'    nmtui\n', b'    "${HOME}/.local/bin/dreamcoder-nmtui"\n')
+PY
+  apply_setup
+  [[ "${output}" == *"ML4W network route already current:"* ]]
+}
+
 @test "nmtui route: dry-run is byte and counter identical" {
   # monitors is an existing read-only setup probe; don't count that query.
   printf '#!/bin/bash\nexit 0\n' >"${TEST_TEMP_HOME}/bin/hyprctl"
@@ -209,6 +245,17 @@ hyprctl reload' ]]
   [[ "${stderr}" == *"Unrecognized ML4W network script, skipped:"* ]]
   cmp "${ROUTE}" "${TEST_TEMP_HOME}/custom-route"
   [[ ! -e "${LAUNCHER}" && ! -e "${ROUTE}.bak" ]]
+}
+
+@test "nmtui route: a stow link to the repository launcher is accepted, not replaced" {
+  mkdir -p "$(dirname "${LAUNCHER}")"
+  ln -s "${REPO}/DreamcoderShell/.local/bin/dreamcoder-nmtui" "${LAUNCHER}"
+  apply_setup
+  [[ "${output}" == *"ML4W network route installed:"* ]]
+  [[ "${stderr}" != *"Conflicting nmtui launcher"* ]]
+  [[ -L "${LAUNCHER}" ]]
+  [[ "$(readlink "${LAUNCHER}")" == "${REPO}/DreamcoderShell/.local/bin/dreamcoder-nmtui" ]]
+  [[ "$(grep -c 'dreamcoder-nmtui' "${ROUTE}")" -eq 2 ]]
 }
 
 @test "nmtui route: personal route and launcher symlinks are never followed" {

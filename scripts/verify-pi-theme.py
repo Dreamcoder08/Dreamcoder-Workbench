@@ -64,4 +64,6 @@ REQUIRED = {
 theme = json.loads(Path(sys.argv[1]).read_text())
 settings = json.loads(Path(sys.argv[2]).read_text())
 assert theme.get("name") == "dreamcoder" and set(theme.get("colors", {})) == REQUIRED
-assert settings.get("theme") == "dreamcoder"
+# Must match PI_THEME_PAIR in src/dreamcoder_theme/writers.py (pinned by
+# tests/test_verify_pi_theme.py): Pi picks the light or dark half itself.
+assert settings.get("theme") == "dreamcoder-light/dreamcoder-dark"

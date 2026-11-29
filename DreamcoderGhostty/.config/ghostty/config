@@ -50,9 +50,9 @@ window-decoration = none
 window-save-state = never
 window-step-resize = false
 
-# Opacity per-mode is set in the theme files (dreamcoder-dark: 0.76, light: 0.96)
+# Opacity and blur per mode are set in the theme files (dreamcoder-dark: 0.76
+# with blur, light: 0.96 without). A background-blur line here would override them.
 unfocused-split-opacity = 0.92
-background-blur-radius = 20
 
 
 # ┌──────────────────────────────────────────────────────────────────────────────┐
@@ -61,14 +61,17 @@ background-blur-radius = 20
 
 command = fish --login
 shell-integration = fish
-shell-integration-features = no-cursor
+# ssh-terminfo/ssh-env: install Ghostty's terminfo on SSH hosts (cached per host,
+# xterm-256color fallback) so remote TUIs render correctly.
+shell-integration-features = no-cursor,ssh-terminfo,ssh-env
 
 
 # ┌──────────────────────────────────────────────────────────────────────────────┐
 # │                                  SCROLLBACK                                  │
 # └──────────────────────────────────────────────────────────────────────────────┘
 
-scrollback-limit = 10000
+# Ghostty 1.4 counts this in lines; the old scrollback-limit counted bytes.
+scrollback-limit-lines = 10000
 
 
 # ┌──────────────────────────────────────────────────────────────────────────────┐
@@ -135,7 +138,8 @@ keybind = alt+s=write_screen_file:paste
 mouse-hide-while-typing = true
 focus-follows-mouse = false
 link-url = true
-copy-on-select = true
+# Match Kitty: selections go to the clipboard (Ghostty 1.4 maps true to primary).
+copy-on-select = clipboard
 
 
 # ┌──────────────────────────────────────────────────────────────────────────────┐

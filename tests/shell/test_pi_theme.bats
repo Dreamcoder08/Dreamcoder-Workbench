@@ -50,7 +50,7 @@ assert_themes() {
 @test "pi-theme.sh generates canonical light in both homes" {
     run env DREAMCODER_THEME_MODE=light bash "${SCRIPT}"
     [[ "${status}" -eq 0 ]]
-    assert_themes '#824f16'
+    assert_themes '#8b440c'
 }
 
 @test "pi-theme.sh stays canonical without invoking matugen when adaptation is inherited" {
@@ -72,7 +72,7 @@ assert_themes() {
         if [[ "${mode}" == dark ]]; then
             assert_themes '#A5B4FC'
         else
-            assert_themes '#824f16'
+            assert_themes '#8b440c'
         fi
     done
 }

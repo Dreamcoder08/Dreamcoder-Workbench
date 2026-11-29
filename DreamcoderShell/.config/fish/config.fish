@@ -39,8 +39,9 @@ set -gx PATH (string match -v "$HOME/.opencode/bin" $PATH)
 set -l seen
 set -l clean_path
 for dir in $PATH
-    # Resolve real path to catch symlinked dirs (e.g. /bin -> /usr/bin)
-    set -l real_dir (realpath $dir 2>/dev/null; or echo $dir)
+    # Resolve symlinked dirs (e.g. /bin -> /usr/bin) with the path builtin: no
+    # external realpath fork per PATH entry on every shell start.
+    set -l real_dir (path resolve -- $dir)
     if not contains -- $real_dir $seen
         set -a clean_path $dir
         set -a seen $real_dir
