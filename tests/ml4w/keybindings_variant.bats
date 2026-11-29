@@ -110,3 +110,11 @@ capture_command() {
     [ "$status" -ne 0 ]
   done
 }
+
+@test "keybindings variant: repeating binds keep their description in the options table" {
+  # hl.bind takes three arguments; a fourth table is silently dropped.
+  run grep -F '{ repeating = true }, {' "$(variant)"
+  [ "$status" -ne 0 ]
+  run bash -c "grep -F 'window.resize' \"\$1\" | grep -cF 'repeating = true, description = '" _ "$(variant)"
+  [ "$output" -eq 4 ]
+}
