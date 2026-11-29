@@ -190,11 +190,18 @@ one of those files silently disappears on the next upgrade. The rule:
 After every ML4W upgrade:
 
 ```bash
+./scripts/dreamcoder repair           # restore the links the ML4W installer re-points
 ./scripts/generate-custom-lua.sh      # custom.lua (keybinds + colour loader)
 ./scripts/apply-ml4w-hooks.sh         # re-hook the wallpaper runner + GTK listener
 ./scripts/dreamcoder sync             # rewrite colors.lua / colors.conf
 ./scripts/verify-ml4w-setup.sh
 ```
+
+The ML4W installer re-points `~/.bashrc`, `~/.zshrc`, `~/.config/fish`,
+`~/.config/kitty` and `~/.config/fastfetch` into its own profile and keeps no
+backup of the links it replaces. `dreamcoder repair` moves those links to
+`~/.local/share/dreamcoder/install-conflicts/` and restows the Dreamcoder
+packages.
 
 ## What setup-hyprland.sh does
 
