@@ -23,6 +23,7 @@
 RUNNER_FIXTURE="${BATS_TEST_DIRNAME}/../fixtures/ml4w/ml4w-wallpaper-2.17.1"
 LISTENER_FIXTURE="${BATS_TEST_DIRNAME}/../fixtures/ml4w/gtk-theme-switcher-2.17.1"
 MATUGEN_FIXTURE="${BATS_TEST_DIRNAME}/../fixtures/ml4w/matugen-config-2.17.1.toml"
+WORKSPACES_FIXTURE="${BATS_TEST_DIRNAME}/../fixtures/ml4w/WorkspacesModule-2.17.1.qml"
 
 setup() {
     TEST_DIR="$(mktemp -d)"
@@ -50,6 +51,9 @@ setup() {
     # live ~/.config/matugen/config.toml.
     export MATUGEN_CONFIG="${TEST_DIR}/matugen.toml"
     cp "${MATUGEN_FIXTURE}" "${MATUGEN_CONFIG}"
+    # Same for the live Quickshell status bar module.
+    export ML4W_QS_WORKSPACES="${TEST_DIR}/WorkspacesModule.qml"
+    cp "${WORKSPACES_FIXTURE}" "${ML4W_QS_WORKSPACES}"
 }
 
 teardown() {
@@ -510,4 +514,43 @@ run_hooks_with_path() {
     [[ " ${ids} " == *" kitty "* ]]
     [[ " ${ids} " != *" hyprland "* ]]
     [[ " ${ids} " != *" waybar "* ]]
+}
+
+# ── Quickshell status bar: empty workspace legibility ───────────────────────
+# ML4W dims empty workspaces to 45% opacity, which puts their numbers at 2.9:1
+# on Dreamcoder Light (WCAG AA needs 4.5:1). 70% keeps them dimmer than the
+# occupied ones and clears AA in both modes (6.2:1 Light, 8.1:1 Dark).
+
+@test "workspaces: empty workspaces are raised from 45% to 70% opacity" {
+    run run_hooks
+    [ "$status" -eq 0 ]
+    ! grep -q '? 1 : 0.45' "${ML4W_QS_WORKSPACES}"
+    [ "$(grep -c 'containsMouse) ? 1 : 0.7 ' "${ML4W_QS_WORKSPACES}")" -eq 1 ]
+    diff <(grep -v 'containsMouse) ? 1 : 0' "${WORKSPACES_FIXTURE}") \
+         <(grep -v 'containsMouse) ? 1 : 0' "${ML4W_QS_WORKSPACES}")
+}
+
+@test "workspaces: re-running leaves the module byte-identical" {
+    run_hooks >/dev/null
+    cp "${ML4W_QS_WORKSPACES}" "${TEST_DIR}/first.qml"
+    run run_hooks
+    [ "$status" -eq 0 ]
+    cmp -s "${TEST_DIR}/first.qml" "${ML4W_QS_WORKSPACES}"
+    [[ "$output" == *"empty workspace opacity already current"* ]]
+}
+
+@test "workspaces: an unknown module shape is left untouched with a warning" {
+    printf 'Item { opacity: 0.3 }\n' >"${ML4W_QS_WORKSPACES}"
+    cp "${ML4W_QS_WORKSPACES}" "${TEST_DIR}/before.qml"
+    run run_hooks
+    [ "$status" -eq 0 ]
+    cmp -s "${TEST_DIR}/before.qml" "${ML4W_QS_WORKSPACES}"
+    [[ "$output" == *"empty workspace opacity not found"* ]]
+}
+
+@test "workspaces: a missing module is skipped without failing" {
+    rm "${ML4W_QS_WORKSPACES}"
+    run run_hooks
+    [ "$status" -eq 0 ]
+    [ ! -e "${ML4W_QS_WORKSPACES}" ]
 }
