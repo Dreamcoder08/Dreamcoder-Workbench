@@ -89,3 +89,6 @@ uv.lock
 /DreamcoderTmux/.config/tmux/tmux-dreamcoder.conf
 /DreamcoderWarp/.local/share/warp-terminal/themes/Dreamcoder.yaml
 /DreamcoderZellij/.config/zellij/themes/dreamcoder.kdl
+
+# Local scratch (agent and tool work dirs); never part of the repository.
+/.tmp/
