@@ -341,7 +341,8 @@ STUB
 
 # ── Matugen templates that write Dreamcoder-owned files ─────────────────────
 # Matugen rewrites hypr/colors.{conf,lua}, waybar/colors.css, rofi/colors.rasi and (through
-# a symlink into waybar) swaync/colors.css from the wallpaper. Restoring Dreamcoder colours
+# a symlink into waybar) swaync/colors.css, plus the Quickshell colors.json copies (status
+# bar, settings app, dock, power menu), from the wallpaper. Restoring Dreamcoder colours
 # after Matugen is a race that can be lost, so the templates themselves are disabled.
 
 template_ids() {
@@ -359,11 +360,11 @@ PY
     [ "$status" -eq 0 ]
     before="$(template_ids "${MATUGEN_FIXTURE}")"
     after="$(template_ids "${MATUGEN_CONFIG}")"
-    for owned in hyprland hyprland-lua waybar rofi swaync; do
+    for owned in hyprland hyprland-lua waybar rofi swaync colorsjson ml4w_dotfiles_settings ml4w_dock ml4w_powermenu; do
         [[ " ${before} " == *" ${owned} "* ]]
         [[ " ${after} " != *" ${owned} "* ]]
     done
-    for kept in colorsjson kitty btop gtk3 gtk4 quickshell_overview; do
+    for kept in kitty btop gtk3 gtk4 quickshell_overview; do
         [[ " ${after} " == *" ${kept} "* ]]
     done
 }

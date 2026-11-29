@@ -27,6 +27,17 @@ reload_swaync() {
     fi
 }
 
+reload_quickshell_theme() {
+    # The ML4W Quickshell apps (status bar, sidebar, dock, power menu, settings)
+    # load colors.json once; the theme sync rewrote it, so ask both shells to
+    # re-read it, as ml4w-wallpaper does. A shell that is not running is fine.
+    if is_gui_session && optional_command qs; then
+        timeout 3 qs ipc call theme-manager reload </dev/null >/dev/null 2>&1 || true
+        timeout 3 qs -p "${HOME}/.local/share/ml4w-dotfiles-settings/quickshell" \
+            ipc call theme-manager reload </dev/null >/dev/null 2>&1 || true
+    fi
+}
+
 signal_kitty() {
     if is_gui_session && optional_command pkill; then
         pkill -SIGUSR1 kitty 2>/dev/null || true

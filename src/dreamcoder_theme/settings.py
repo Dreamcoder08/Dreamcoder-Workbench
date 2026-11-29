@@ -60,6 +60,9 @@ class ThemePaths:
     gtk3_config: Path | None = None
     # Claude Code custom theme, rewritten with the active mode (live-reloaded).
     claude_theme: Path | None = None
+    # ML4W Quickshell colour copies (status bar, sidebar, dock, power menu);
+    # each is written only where its app directory exists.
+    ml4w_colors: tuple[Path, ...] | None = None
     gtk3_canonical: Path | None = None
     gtk3_state: Path | None = None
     gtk4_config: Path | None = None
@@ -120,6 +123,18 @@ def theme_mode() -> str:
     return mode
 
 
+def _ml4w_colors_paths(config_home: Path, data_home: Path) -> tuple[Path, ...]:
+    override = os.environ.get("DREAMCODER_ML4W_COLORS")
+    if override:
+        return tuple(Path(part) for part in override.split(os.pathsep) if part)
+    return (
+        config_home / "ml4w/colors/colors.json",
+        data_home / "ml4w-dotfiles-settings/colors/colors.json",
+        config_home / "ml4w-dock/colors.json",
+        config_home / "ml4w-powermenu/colors.json",
+    )
+
+
 def theme_paths() -> ThemePaths:
     config_home = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
     data_home = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share"))
@@ -176,6 +191,7 @@ def theme_paths() -> ThemePaths:
             )
         ).expanduser(),
         gentle_shell_settings=gentle_shell_home / "settings.json",
+        ml4w_colors=_ml4w_colors_paths(config_home, data_home),
         wallpaper=Path(os.environ.get("DREAMCODER_WALLPAPER", "")),
         tokens_file=Path(
             os.environ.get("DREAMCODER_TOKENS", ROOT / "DreamcoderThemes/dreamcoder/tokens.json")

@@ -46,6 +46,7 @@ from .renderers import (
     kitty_ui_content,
     lazygit_content,
     ls_colors_content,
+    ml4w_colors_json_content,
     nvim_content,
     nvim_dispatcher_content,
     obsidian_content,
@@ -274,6 +275,22 @@ def sync_pi_targets(
     return changed
 
 
+def sync_ml4w_colors(targets: tuple[Path, ...], active: dict[str, str]) -> dict[str, bool]:
+    """Write ML4W's Quickshell colors.json copies with the active Dreamcoder palette.
+
+    Only where the owning app directory already exists: creating it would make
+    ML4W (or a machine without it) look installed. Matugen's own templates for
+    these files are disabled by apply-ml4w-hooks.sh so wallpaper colours never
+    overwrite them.
+    """
+    content = ml4w_colors_json_content(active)
+    return {
+        str(target): write_if_changed(target, content, replace_symlink=True)
+        for target in targets
+        if target.parent.is_dir()
+    }
+
+
 # Zellij loads named themes from ``<config dir>/themes/*.kdl``; config.kdl
 # selects this stable name and the generated file carries the active mode.
 ZELLIJ_THEME_NAME = "dreamcoder"
@@ -357,6 +374,7 @@ def sync_active_targets(
         "waybar_matugen": write_if_changed(paths.waybar_matugen, waybar_matugen_content(active)),
         "rofi": write_if_changed(paths.rofi, rofi_content(active)),
         "rofi_matugen": write_if_changed(paths.rofi_matugen, rofi_matugen_content(active)),
+        "ml4w_colors": any(sync_ml4w_colors(paths.ml4w_colors or (), active).values()),
     }
 
 

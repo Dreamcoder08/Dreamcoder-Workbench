@@ -118,6 +118,8 @@ install_waybar_override "${DREAMCODER_DOTS_DIR}" || true
 restart_waybar
 # swaync's colors.css links into Waybar's colours, which now point at MODE.
 reload_swaync
+# The Quickshell apps re-read the colors.json the sync just rewrote.
+reload_quickshell_theme
 
 # --- tmux integration: propagate theme to running sessions ---
 KANAGAWA_DIR="${HOME}/.tmux/plugins/tmux-kanagawa"

@@ -61,3 +61,43 @@ fake_swaync_client() {
     [ "$status" -eq 0 ]
     [ ! -e "${TEST_HOME}/swaync.calls" ]
 }
+
+fake_qs() {
+    printf '#!/bin/sh\necho "$@" >>"${HOME}/qs.calls"\n' >"${TEST_HOME}/bin/qs"
+    chmod +x "${TEST_HOME}/bin/qs"
+}
+
+@test "reload_quickshell_theme reloads the shell and the settings app colours" {
+    fake_qs
+    run timeout 10 bash -c '
+        export HOME="'"${TEST_HOME}"'" PATH="'"${TEST_HOME}"'/bin:${PATH}"
+        source lib/checks.sh; source lib/hyprland.sh
+        is_gui_session() { return 0; }
+        reload_quickshell_theme'
+    [ "$status" -eq 0 ]
+    [ "$(cat "${TEST_HOME}/qs.calls")" = "$(printf '%s\n' \
+        'ipc call theme-manager reload' \
+        "-p ${TEST_HOME}/.local/share/ml4w-dotfiles-settings/quickshell ipc call theme-manager reload")" ]
+}
+
+@test "reload_quickshell_theme is a no-op outside a GUI session" {
+    fake_qs
+    run timeout 10 bash -c '
+        export HOME="'"${TEST_HOME}"'" PATH="'"${TEST_HOME}"'/bin:${PATH}"
+        source lib/checks.sh; source lib/hyprland.sh
+        is_gui_session() { return 1; }
+        reload_quickshell_theme'
+    [ "$status" -eq 0 ]
+    [ ! -e "${TEST_HOME}/qs.calls" ]
+}
+
+@test "reload_quickshell_theme tolerates a shell that is not running" {
+    printf '#!/bin/sh\nexit 1\n' >"${TEST_HOME}/bin/qs"
+    chmod +x "${TEST_HOME}/bin/qs"
+    run timeout 10 bash -c '
+        export HOME="'"${TEST_HOME}"'" PATH="'"${TEST_HOME}"'/bin:${PATH}"
+        source lib/checks.sh; source lib/hyprland.sh
+        is_gui_session() { return 0; }
+        reload_quickshell_theme'
+    [ "$status" -eq 0 ]
+}
