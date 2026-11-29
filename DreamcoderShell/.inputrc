@@ -82,8 +82,5 @@ set blink-matching-paren on
 # Disable start/stop output control (usually not needed in modern terminals)
 # set enable-keypad off
 
-# Correct directory spelling in cd
-set cdspell on
-
 # Accept completions even if they're not exact matches
 set completion-map-case on

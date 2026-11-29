@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 
 # ---------------------------------------------------------------------------
@@ -274,6 +275,17 @@ def waybar_matugen_content(c: dict[str, str]) -> str:
     for key in sorted(m.keys()):
         lines.append(f"@define-color {key} {_raw_hex(key)};")
     return "\n".join(lines) + "\n"
+
+
+def ml4w_colors_json_content(c: dict[str, str]) -> str:
+    """Generate ML4W's Quickshell colors.json (status bar, sidebar, dock, power menu).
+
+    Same flat role -> #rrggbb shape as ML4W's matugen template, so every
+    Quickshell Theme singleton loads Dreamcoder roles instead of wallpaper ones.
+    """
+    m = _map_dc_to_material(c)
+    colors = {key: "#" + value[5:-3].lower() for key, value in sorted(m.items())}
+    return json.dumps(colors, indent=2) + "\n"
 
 
 def rofi_matugen_content(c: dict[str, str]) -> str:

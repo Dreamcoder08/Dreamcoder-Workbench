@@ -57,8 +57,9 @@ LISTENER_END_MARK='# <<< Dreamcoder listener hook <<<'
 MATUGEN_CONFIG="${MATUGEN_CONFIG:-${HOME}/.config/matugen/config.toml}"
 MATUGEN_OFF_PREFIX='#dreamcoder-off# '
 # Matugen templates whose output is a file Dreamcoder owns. swaync/colors.css is a symlink
-# to waybar/colors.css, so its template lands on the same file.
-DREAMCODER_MATUGEN_TEMPLATES="hyprland hyprland-lua waybar rofi swaync"
+# to waybar/colors.css, so its template lands on the same file. The colorsjson/ml4w_*
+# templates are the Quickshell colour copies the theme sync writes (sync_ml4w_colors).
+DREAMCODER_MATUGEN_TEMPLATES="hyprland hyprland-lua waybar rofi swaync colorsjson ml4w_dotfiles_settings ml4w_dock ml4w_powermenu"
 
 # Print the runner without any Dreamcoder block (marked or legacy) and without
 # trailing blank lines, so re-appending always yields the same bytes.

@@ -102,6 +102,17 @@ Rofi fallback when Walker is unavailable. The Waybar theme-switcher binding
 remains unchanged. The standalone power-menu command must be installed by the
 upstream setup; this repository does not install or start it during tests.
 
+The 2.16+ features (opacity, blur, transparent border, clipboard and audio
+output modules) ship only in the Quickshell status bar. To use it, write
+`quickshell` to `~/.config/ml4w/settings/statusbar`, create
+`~/.config/ml4w/settings/waybar-disabled` (otherwise `ml4w-wallpaper` relaunches
+Waybar on every wallpaper change) and set `"bar": {"enabled": true}` in
+`~/.config/ml4w-statusbar/config.json`. The theme sync writes the Dreamcoder
+palette into every Quickshell `colors.json` copy whose app directory exists
+(`~/.config/ml4w/colors`, the settings app, the dock and the power menu;
+override with `DREAMCODER_ML4W_COLORS`, a `:`-separated list), and a mode switch
+asks both Quickshell instances to reload it (`qs ipc call theme-manager reload`).
+
 `tests/ml4w/keybindings_variant.bats` fails on any new collision between the
 variant and the profile; there are no exceptions. The profile owns
 `SUPER + SHIFT + arrows` (move window), so the variant's keyboard resize sits on
@@ -171,10 +182,12 @@ one of those files silently disappears on the next upgrade. The rule:
 - **Matugen no longer writes Dreamcoder's files.** Restoring colours after Matugen is a
   race: Matugen rewrites `hypr/colors.conf`, `hypr/colors.lua`, `waybar/colors.css`,
   `rofi/colors.rasi` and, through a symlink into Waybar, `swaync/colors.css` on every
-  wallpaper or mode change, and a late write beats the restore. The hook comments out those
-  five `[templates.*]` sections in `~/.config/matugen/config.toml` with a `#dreamcoder-off# `
+  wallpaper or mode change, and a late write beats the restore. It also rewrites the four
+  Quickshell `colors.json` copies (`colorsjson`, `ml4w_dotfiles_settings`, `ml4w_dock`,
+  `ml4w_powermenu`). The hook comments out those nine `[templates.*]` sections in
+  `~/.config/matugen/config.toml` with a `#dreamcoder-off# `
   prefix (idempotent; the result is validated as TOML before it is written). Every other
-  template (kitty, btop, GTK, quickshell, ...) keeps running. An ML4W upgrade restores the
+  template (kitty, btop, GTK, the overview, ...) keeps running. An ML4W upgrade restores the
   stock file, so re-run `./scripts/apply-ml4w-hooks.sh` (or `dreamcoder repair`). To undo by
   hand: `sed -i 's/^#dreamcoder-off# //' ~/.config/matugen/config.toml`. Override the path
   with `MATUGEN_CONFIG`.
