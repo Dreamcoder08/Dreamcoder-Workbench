@@ -37,8 +37,22 @@ check_symlink() {
   fi
 }
 
+# verify-theme-health.py needs jsonschema, a dev extra. Prefer the repo venv,
+# fall back to the system python3, and never hand the check to an interpreter
+# that would crash with a ModuleNotFoundError.
+theme_health_python() {
+  local candidate
+  for candidate in "${DREAMCODER_DOTS_DIR}/.venv/bin/python3" python3; do
+    if command -v "${candidate}" >/dev/null 2>&1 && "${candidate}" -c 'import jsonschema' 2>/dev/null; then
+      printf '%s\n' "${candidate}"
+      return 0
+    fi
+  done
+  return 1
+}
+
 control() {
-  PYTHONPATH="${DREAMCODER_DOTS_DIR}/scripts${PYTHONPATH:+:${PYTHONPATH}}" python3 -m dreamcoder_theme.control "$@"
+  PYTHONPATH="${DREAMCODER_DOTS_DIR}/src${PYTHONPATH:+:${PYTHONPATH}}" python3 -m dreamcoder_theme.control "$@"
 }
 
 # ── parse args ──────────────────────────────────────────────────────────────
@@ -114,7 +128,11 @@ print(json.loads(p.read_text()).get("theme", "unset"))
     fail 'git fsck reported object-store errors (run: git fsck --full)'
   fi
 
-  "${DREAMCODER_DOTS_DIR}/.venv/bin/python3" "${DREAMCODER_DOTS_DIR}/scripts/verify-theme-health.py"
+  if health_python="$(theme_health_python)"; then
+    "${health_python}" "${DREAMCODER_DOTS_DIR}/scripts/verify-theme-health.py"
+  else
+    warn 'theme health skipped: no Python with jsonschema (run: uv sync --extra dev)'
+  fi
   exit 0
 fi
 
