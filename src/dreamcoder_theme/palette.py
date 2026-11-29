@@ -173,20 +173,26 @@ def adaptive_palette(
     return c
 
 
+# Slots a mode may pin with its own token, and the bright slot Dark derives
+# from each. The generic keys (``mauve``, ``lavender``) read as a second blue
+# for colour-blind readers.
+ANSI_TOKEN_SLOTS = {5: ("ansi_magenta", 13), 6: ("ansi_cyan", 14)}
+
+
 def ansi(palette: dict[str, str]) -> list[str]:
     mode_name = detect_mode(palette)
-    # Slot 6 (cyan) comes from the mode's ``ansi_cyan`` token when it has one:
-    # the generic ``lavender`` slot read as a second blue (Light) or a second
-    # magenta (Dark). Dark also derives its bright cyan (slot 14) from it.
-    cyan = palette.get("ansi_cyan")
-    if cyan is None and mode_name == "dark":
+    tokens = {name: palette.get(name) for name, _ in ANSI_TOKEN_SLOTS.values()}
+    if tokens["ansi_cyan"] is None and mode_name == "dark":
         # Dark palettes without the token (frozen or adaptive) keep the derivation.
-        cyan = mix(palette["success"], palette["info"], 0.5)
+        tokens["ansi_cyan"] = mix(palette["success"], palette["info"], 0.5)
     overrides: dict[int, str] = {}
-    if cyan is not None:
-        overrides[6] = cyan
+    for slot, (name, bright) in ANSI_TOKEN_SLOTS.items():
+        color = tokens[name]
+        if color is None:
+            continue
+        overrides[slot] = color
         if mode_name == "dark":
-            overrides[14] = mix(cyan, palette["text"], 0.15)
+            overrides[bright] = mix(color, palette["text"], 0.15)
     safe = []
     for index, key in enumerate(ANSI_KEY_NAMES):
         color = overrides[index] if index in overrides else resolve_color(palette, key)

@@ -97,8 +97,8 @@ def test_dark_cyan_roles_are_distinct_and_readable() -> None:
 
 def test_dark_other_ansi_slots_remain_unchanged() -> None:
     slots = ansi(MODES["dark"])
-    assert {i: color for i, color in enumerate(slots) if i not in (6, 14)} == {
-        i: color for i, color in enumerate(BASELINE["dark"]) if i not in (6, 14)
+    assert {i: color for i, color in enumerate(slots) if i not in (5, 6, 13, 14)} == {
+        i: color for i, color in enumerate(BASELINE["dark"]) if i not in (5, 6, 13, 14)
     }
 
 
