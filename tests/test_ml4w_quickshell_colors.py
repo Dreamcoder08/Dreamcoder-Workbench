@@ -8,10 +8,14 @@ from pathlib import Path
 
 import pytest
 
+from dreamcoder_theme._math import contrast, mix
 from dreamcoder_theme.palette_tokens import VARIANTS
-from dreamcoder_theme.renderers import ml4w_colors_json_content
+from dreamcoder_theme.renderers import (
+    ml4w_colors_json_content,
+    ml4w_quickshell_opacity_content,
+)
 from dreamcoder_theme.settings import theme_paths
-from dreamcoder_theme.sync import sync_ml4w_colors
+from dreamcoder_theme.sync import sync_ml4w_colors, sync_ml4w_quickshell_opacity
 
 ROOT = Path(__file__).resolve().parent.parent
 # The key set of ML4W's matugen template (templates/colors.json), which every
@@ -71,3 +75,34 @@ def test_paths_can_be_overridden(monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     first, second = tmp_path / "a.json", tmp_path / "b.json"
     monkeypatch.setenv("DREAMCODER_ML4W_COLORS", f"{first}:{second}")
     assert theme_paths().ml4w_colors == (first, second)
+
+
+@pytest.mark.parametrize("mode", ["dark", "light"])
+def test_quickshell_opacity_follows_the_panel_token(mode: str) -> None:
+    alpha = float(VARIANTS[mode]["panel_rgba"].rstrip(")").split(",")[-1])
+    assert ml4w_quickshell_opacity_content(VARIANTS[mode]) == f"{round(alpha * 100)}\n"
+
+
+@pytest.mark.parametrize("mode", ["dark", "light"])
+def test_panel_opacity_keeps_accent_text_readable_over_any_wallpaper(mode: str) -> None:
+    # The bar blends its fill over the wallpaper; a black or white wallpaper is
+    # the worst case, so the accent must clear WCAG AA (4.5:1) over both.
+    palette = VARIANTS[mode]
+    fill = int(ml4w_quickshell_opacity_content(palette)) / 100
+    for wallpaper in ("#000000", "#ffffff"):
+        assert contrast(palette["accent"], mix(wallpaper, palette["bg"], fill)) >= 4.5
+
+
+def test_sync_writes_the_opacity_only_where_ml4w_settings_exist(tmp_path: Path) -> None:
+    target = tmp_path / "ml4w/settings/quickshell-opacity"
+    assert sync_ml4w_quickshell_opacity(target, VARIANTS["light"]) is False
+    assert not target.parent.exists()
+    target.parent.mkdir(parents=True)
+    assert sync_ml4w_quickshell_opacity(target, VARIANTS["light"]) is True
+    assert target.read_text() == ml4w_quickshell_opacity_content(VARIANTS["light"])
+
+
+def test_default_opacity_path(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.delenv("DREAMCODER_ML4W_QS_OPACITY", raising=False)
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    assert theme_paths().ml4w_quickshell_opacity == tmp_path / "ml4w/settings/quickshell-opacity"

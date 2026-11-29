@@ -47,6 +47,7 @@ from .renderers import (
     lazygit_content,
     ls_colors_content,
     ml4w_colors_json_content,
+    ml4w_quickshell_opacity_content,
     nvim_content,
     nvim_dispatcher_content,
     obsidian_content,
@@ -275,6 +276,17 @@ def sync_pi_targets(
     return changed
 
 
+def sync_ml4w_quickshell_opacity(target: Path | None, active: dict[str, str]) -> bool:
+    """Write ML4W's shared Quickshell fill opacity from the panel token.
+
+    Only where ~/.config/ml4w/settings exists. Every Quickshell surface watches
+    the file, so the change applies without a reload.
+    """
+    if target is None or not target.parent.is_dir():
+        return False
+    return write_if_changed(target, ml4w_quickshell_opacity_content(active), replace_symlink=True)
+
+
 def sync_ml4w_colors(targets: tuple[Path, ...], active: dict[str, str]) -> dict[str, bool]:
     """Write ML4W's Quickshell colors.json copies with the active Dreamcoder palette.
 
@@ -375,6 +387,9 @@ def sync_active_targets(
         "rofi": write_if_changed(paths.rofi, rofi_content(active)),
         "rofi_matugen": write_if_changed(paths.rofi_matugen, rofi_matugen_content(active)),
         "ml4w_colors": any(sync_ml4w_colors(paths.ml4w_colors or (), active).values()),
+        "ml4w_quickshell_opacity": sync_ml4w_quickshell_opacity(
+            paths.ml4w_quickshell_opacity, active
+        ),
     }
 
 
