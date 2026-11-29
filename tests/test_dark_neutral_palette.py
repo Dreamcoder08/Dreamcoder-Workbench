@@ -67,7 +67,7 @@ def test_adaptive_light_modes_remain_unchanged(mode, wallpaper_scheme):
     assert (
         fingerprint
         == {
-            "light": "0b065fdfe8dcb9f5c8ea47f9176fddcc0d9b904fde1b9109e20c363294c02273",
+            "light": "3e9095d8cbfe62321a5c61413768099e44ef0d4150eaf6056ae80acb1417b3f7",
             "dusk": "4489a603fff0e4131bd0379426d288b8ebcc59e3281d864fe8131b5b3556160e",
         }[mode]
     )

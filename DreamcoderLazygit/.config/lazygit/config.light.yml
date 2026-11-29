@@ -26,7 +26,7 @@ gui:
     markedBaseCommitBgColor:
       - "#8b440c"
     unstagedChangesColor:
-      - "#a12623" # error
+      - "#730533" # error
     defaultFgColor:
       - "#1e1814" # text
   authorColors:

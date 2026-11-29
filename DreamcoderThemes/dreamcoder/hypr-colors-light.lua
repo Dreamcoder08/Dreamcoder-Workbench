@@ -1,5 +1,5 @@
 background = "rgba(f9f6f2ff)"
-error = "rgba(a12623ff)"
+error = "rgba(730533ff)"
 error_container = "rgba(fefdfaff)"
 inverse_on_surface = "rgba(fefdfaff)"
 inverse_primary = "rgba(8b440cff)"

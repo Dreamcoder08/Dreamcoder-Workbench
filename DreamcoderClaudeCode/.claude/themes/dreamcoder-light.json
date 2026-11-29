@@ -5,8 +5,8 @@
     "diffAdded": "#dee5db",
     "diffAddedDimmed": "#eeefe8",
     "diffAddedWord": "#c0d2c0",
-    "diffRemoved": "#eeddd9",
-    "diffRemovedDimmed": "#f5ece8",
-    "diffRemovedWord": "#e2c0bc"
+    "diffRemoved": "#e9d9db",
+    "diffRemovedDimmed": "#f2eae8",
+    "diffRemovedWord": "#d6b7c0"
   }
 }

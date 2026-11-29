@@ -60,7 +60,7 @@ export const HEX_LIGHT = {
   accentSoft: "#A73B15",
   ok: "#1C6C31",
   warn: "#795700",
-  err: "#A12623",
+  err: "#730533",
   info: "#125F94",
   onAccent: "#FEFDFA",
   btnLine: "#1E18141F",

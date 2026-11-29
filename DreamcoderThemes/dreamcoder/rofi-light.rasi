@@ -8,7 +8,7 @@
   active: #8b440c;
   border-ui: #645c53;
   focus: #006973;
-  urgent: #a12623;
+  urgent: #730533;
   border-color: #645c53;
 }
 
