@@ -49,7 +49,7 @@ check_path "${PI_AGENT_DIR}/themes/dreamcoder.json"
 "${DREAMCODER_DOTS_DIR}/scripts/verify-pi-theme.py" "${PI_AGENT_DIR}/themes/dreamcoder.json" "${PI_AGENT_DIR}/settings.json"
 for file in starship.toml starship-light.toml; do STARSHIP_CONFIG="${DREAMCODER_DOTS_DIR}/DreamcoderShell/.config/${file}" starship explain >/dev/null; done
 "${DREAMCODER_DOTS_DIR}/scripts/verify-theme-health.py" >/dev/null
-python3 -m unittest tests/test_dreamcoder_control_center.py tests/test_dreamcoder_tui.py tests/test_dreamcoder_docs_report.py tests/test_dreamcoder_audit.py tests/test_dreamcoder_repair_catalog.py >/dev/null
+PYTHONPATH="${DREAMCODER_DOTS_DIR}/src${PYTHONPATH:+:${PYTHONPATH}}" python3 -m unittest tests/test_dreamcoder_control_center.py tests/test_dreamcoder_tui.py tests/test_dreamcoder_docs_report.py tests/test_dreamcoder_audit.py tests/test_dreamcoder_repair_catalog.py >/dev/null
 CONTROL_CASES=('doctor --json' 'dashboard --json' 'dashboard --markdown' 'tui render --json' 'tui render' 'tui set terminal.default_mode light --dry-run --json' 'docs report --json' 'docs report --markdown' 'audit compare --json' 'audit compare --markdown' 'settings schema --json' 'settings validate --json' 'repair catalog --json' 'repair plan --json' 'repair apply --dry-run --json' 'profile apply asus-vivobook15 --dry-run --json' 'motion apply fluid --dry-run --json' 'visual plan --json' 'visual plan --markdown' 'visual audit --json' 'visual audit --markdown')
 for case_args in "${CONTROL_CASES[@]}"; do
   read -r -a argv <<<"${case_args}"
