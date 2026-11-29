@@ -75,7 +75,7 @@ Semantic tokens are intentionally distinct:
 | `info` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#125f94'></span> `#125f94` |
 | `lavender` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#5b4c99'></span> `#5b4c99` |
 | `mauve` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#853c70'></span> `#853c70` |
-| `error` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#a12623'></span> `#a12623` |
+| `error` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#730533'></span> `#730533` |
 | `warning` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#795700'></span> `#795700` |
 | `on_accent` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#fefdfa'></span> `#fefdfa` |
 | `on_error` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#fefdfa'></span> `#fefdfa` |
@@ -175,7 +175,7 @@ Semantic tokens are intentionally distinct:
 | `accent_2` | 5.94:1 | AA |
 | `diagnostic` | 6.44:1 | AA |
 | `sage` | 6.02:1 | AA |
-| `error` | 6.92:1 | AA |
+| `error` | 10.84:1 | AA |
 | `warning` | 6.14:1 | AA |
 
 ### Dreamcoder Light APCA
@@ -189,7 +189,7 @@ Semantic tokens are intentionally distinct:
 | `accent_2` | 75.7 | ≥75 (body) |
 | `diagnostic` | 78.2 | ≥75 (body) |
 | `sage` | 76.6 | ≥75 (body) |
-| `error` | 79.4 | ≥75 (body) |
+| `error` | 89.8 | ≥75 (body) |
 | `warning` | 77.3 | ≥75 (body) |
 | `border_ui` | 77.4 | ≥60 (UI) |
 | `focus` | 76.2 | ≥60 (UI) |

@@ -22,7 +22,7 @@ local c = {
   sage      = "#1c6c31",
   lavender  = "#5b4c99",
   mauve     = "#853c70",
-  error     = "#a12623",
+  error     = "#730533",
   warning   = "#795700",
   border    = "#8e8479",
   border_ui = "#645c53",
@@ -239,7 +239,7 @@ end
   })
 
   vim.api.nvim_set_hl(0, "DiffDelete", {
-    bg = "#e2bcba"
+    bg = "#d4b3be"
   })
 
   vim.api.nvim_set_hl(0, "DiffText", {
@@ -249,7 +249,7 @@ end
 
   -- ── Spell ─────────────────────────────────────────────
   vim.api.nvim_set_hl(0, "SpellBad", {
-    sp = "#a12623",
+    sp = "#730533",
     undercurl = true
   })
 
@@ -283,7 +283,7 @@ end
   })
 
   vim.api.nvim_set_hl(0, "ErrorMsg", {
-    fg = "#a12623"
+    fg = "#730533"
   })
 
   vim.api.nvim_set_hl(0, "Question", {
@@ -375,7 +375,7 @@ end
   })
 
   vim.api.nvim_set_hl(0, "Exception", {
-    fg = "#a12623"
+    fg = "#730533"
   })
 
   vim.api.nvim_set_hl(0, "PreProc", {
@@ -440,7 +440,7 @@ end
   })
 
   vim.api.nvim_set_hl(0, "Error", {
-    fg = "#a12623"
+    fg = "#730533"
   })
 
   vim.api.nvim_set_hl(0, "Todo", {
@@ -611,7 +611,7 @@ end
   })
 
   vim.api.nvim_set_hl(0, "@exception", {
-    fg = "#a12623"
+    fg = "#730533"
   })
 
   vim.api.nvim_set_hl(0, "@type", {
@@ -661,7 +661,7 @@ end
   })
 
   vim.api.nvim_set_hl(0, "@comment.error", {
-    fg = "#a12623"
+    fg = "#730533"
   })
 
   vim.api.nvim_set_hl(0, "@comment.warning", {
@@ -735,7 +735,7 @@ end
   })
 
   vim.api.nvim_set_hl(0, "@diff.minus", {
-    fg = "#a12623"
+    fg = "#730533"
   })
 
   vim.api.nvim_set_hl(0, "@diff.delta", {
@@ -757,7 +757,7 @@ end
 
   -- ── LSP / Diagnostics ────────────────────────────────
   vim.api.nvim_set_hl(0, "DiagnosticError", {
-    fg = "#a12623"
+    fg = "#730533"
   })
 
   vim.api.nvim_set_hl(0, "DiagnosticWarn", {
@@ -777,7 +777,7 @@ end
   })
 
   vim.api.nvim_set_hl(0, "DiagnosticUnderlineError", {
-    sp = "#a12623",
+    sp = "#730533",
     undercurl = true
   })
 
@@ -797,7 +797,7 @@ end
   })
 
   vim.api.nvim_set_hl(0, "DiagnosticVirtualTextError", {
-    fg = "#a12623"
+    fg = "#730533"
   })
 
   vim.api.nvim_set_hl(0, "DiagnosticVirtualTextWarn", {
@@ -813,7 +813,7 @@ end
   })
 
   vim.api.nvim_set_hl(0, "DiagnosticFloatingError", {
-    fg = "#a12623"
+    fg = "#730533"
   })
 
   vim.api.nvim_set_hl(0, "DiagnosticFloatingWarn", {
@@ -829,7 +829,7 @@ end
   })
 
   vim.api.nvim_set_hl(0, "DiagnosticSignError", {
-    fg = "#a12623"
+    fg = "#730533"
   })
 
   vim.api.nvim_set_hl(0, "DiagnosticSignWarn", {
@@ -948,7 +948,7 @@ end
   })
 
   vim.api.nvim_set_hl(0, "NvimTreeGitDeleted", {
-    fg = "#a12623"
+    fg = "#730533"
   })
 
   vim.api.nvim_set_hl(0, "NvimTreeOpenedFile", {
@@ -1231,7 +1231,7 @@ end
   })
 
   vim.api.nvim_set_hl(0, "GitSignsDelete", {
-    fg = "#a12623"
+    fg = "#730533"
   })
 
   vim.api.nvim_set_hl(0, "GitSignsAddNr", {
@@ -1243,7 +1243,7 @@ end
   })
 
   vim.api.nvim_set_hl(0, "GitSignsDeleteNr", {
-    fg = "#a12623"
+    fg = "#730533"
   })
 
   vim.api.nvim_set_hl(0, "GitSignsAddLn", {
@@ -1255,7 +1255,7 @@ end
   })
 
   vim.api.nvim_set_hl(0, "GitSignsDeleteLn", {
-    bg = "#f2e5e1"
+    bg = "#eee3e3"
   })
 
   vim.api.nvim_set_hl(0, "GitSignsCurrentLineBlame", {

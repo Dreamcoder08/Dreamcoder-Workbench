@@ -11,9 +11,9 @@
 
     # Line colors
     plus-color = "#d8e1d5"
-    minus-color = "#ecd7d3"
+    minus-color = "#e5d2d5"
     plus-emph-color = "#1c6c31"
-    minus-emph-color = "#a12623"
+    minus-emph-color = "#730533"
 
     # Diff UI
     file-style = "#8b440c"
@@ -32,7 +32,7 @@
     line-numbers = true
     line-numbers-left-style = "#352f29"
     line-numbers-right-style = "#352f29"
-    line-numbers-minus-style = "#a12623"
+    line-numbers-minus-style = "#730533"
     line-numbers-plus-style = "#1c6c31"
 
     # Side-by-side

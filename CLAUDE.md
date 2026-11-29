@@ -72,14 +72,16 @@ muted       #352f29
 comment     #675d53
 accent      #8b440c
 accent_2    #a73b15
-error       #a12623
+error       #730533
 warning     #795700
 focus       #006973
 opacity     0.96
 ```
 
 Light is designed in OKLCH: warm paper neutrals (hue 78, chroma <= 0.02),
-colour only in accents and iso-lightness semantics. Every text token keeps
+colour only in accents and iso-lightness semantics, except `error`, which is
+darker so it stays distinct from the warm accent and `warning` under
+deuteranopia and protanopia (`tests/test_light_cvd_semantics.py`). Every text token keeps
 >= 4.5:1 on bg, bg_soft, surface0, surface1, surface2 and selection; borders
 >= 3:1 on resting surfaces. Selected rows use `selection`, hover uses
 `surface1`, sidebars use `bg_soft` (see `odd/tasks/dreamcoder-light-paper.md`).

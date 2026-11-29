@@ -14,7 +14,7 @@
   --background-modifier-border-hover: #645c53;
   --background-modifier-form-field: #fefdfa;
   --background-modifier-success: #c2d4c2;
-  --background-modifier-error: #e3c2be;
+  --background-modifier-error: #d8bac2;
   --background-modifier-message: #eee9e2;
 
   /* Text — guarded against background for accessibility */
@@ -23,7 +23,7 @@
   --text-faint: #5e574f;
   --text-accent: #8b440c;
   --text-accent-hover: #a73b15;
-  --text-error: #a12623;
+  --text-error: #730533;
   --text-warning: #795700;
   --text-success: #1c6c31;
   --text-selection: #f1d7c2;
@@ -51,7 +51,7 @@
   --code-string: #1c6c31;
   --code-number: #853c70;
   --code-tag: #8b440c;
-  --code-important: #a12623;
+  --code-important: #730533;
   --code-background: #fefdfa;
 
   /* Heading */

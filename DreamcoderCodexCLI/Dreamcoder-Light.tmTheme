@@ -29,7 +29,7 @@
     <dict><key>scope</key><string>constant.character.escape</string><key>settings</key><dict><key>foreground</key><string>#1c6c31</string></dict></dict>
     <dict><key>scope</key><string>entity.name.tag</string><key>settings</key><dict><key>foreground</key><string>#8b440c</string></dict></dict>
     <dict><key>scope</key><string>entity.other.attribute-name</string><key>settings</key><dict><key>foreground</key><string>#015c89</string></dict></dict>
-    <dict><key>scope</key><string>invalid</string><key>settings</key><dict><key>foreground</key><string>#a12623</string></dict></dict>
+    <dict><key>scope</key><string>invalid</string><key>settings</key><dict><key>foreground</key><string>#730533</string></dict></dict>
     <dict><key>scope</key><string>markup.heading, markup.bold</string><key>settings</key><dict><key>foreground</key><string>#8b440c</string><key>fontStyle</key><string>bold</string></dict></dict>
     <dict><key>scope</key><string>markup.italic</string><key>settings</key><dict><key>foreground</key><string>#005f8e</string><key>fontStyle</key><string>italic</string></dict></dict>
     <dict><key>scope</key><string>meta.diff, meta.diff.header</string><key>settings</key><dict><key>foreground</key><string>#5b4c99</string></dict></dict>

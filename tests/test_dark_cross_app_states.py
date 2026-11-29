@@ -213,7 +213,7 @@ def test_starship_emitted_text_pairs():
 @pytest.mark.parametrize(
     "mode, expected",
     [
-        ("light", "945dbe6547419173f19e28082e196cd15cf78137b1509283fe4ca9afae228e6f"),
+        ("light", "9998470709048c12ab1dbf267b1f5b55b5a5b2132b06c22b2dadc88db73580ba"),
         ("dusk", "581c6c4b0b90ea880c2cd94af6cffd1f660b45555a07c037af1f8128679340df"),
     ],
 )

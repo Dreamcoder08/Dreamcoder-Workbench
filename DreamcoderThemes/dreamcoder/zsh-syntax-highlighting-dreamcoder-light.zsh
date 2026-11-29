@@ -1,6 +1,6 @@
 # Dreamcoder Light — zsh-syntax-highlighting
 typeset -A ZSH_HIGHLIGHT_STYLES
-ZSH_HIGHLIGHT_STYLES[default]='fg=#1e1814'; ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#a12623'; ZSH_HIGHLIGHT_STYLES[reserved-word]='fg=#8b440c,bold'; ZSH_HIGHLIGHT_STYLES[alias]='fg=#a73b15'
+ZSH_HIGHLIGHT_STYLES[default]='fg=#1e1814'; ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#730533'; ZSH_HIGHLIGHT_STYLES[reserved-word]='fg=#8b440c,bold'; ZSH_HIGHLIGHT_STYLES[alias]='fg=#a73b15'
 ZSH_HIGHLIGHT_STYLES[suffix-alias]='fg=#a73b15'; ZSH_HIGHLIGHT_STYLES[builtin]='fg=#8b440c'; ZSH_HIGHLIGHT_STYLES[function]='fg=#a73b15'; ZSH_HIGHLIGHT_STYLES[command]='fg=#8b440c'
 ZSH_HIGHLIGHT_STYLES[precommand]='fg=#8b440c,italic'; ZSH_HIGHLIGHT_STYLES[commandseparator]='fg=#352f29'; ZSH_HIGHLIGHT_STYLES[hashed-command]='fg=#8b440c'; ZSH_HIGHLIGHT_STYLES[path]='fg=#005f8e'
 ZSH_HIGHLIGHT_STYLES[path_pathseparator]='fg=#8b440c'; ZSH_HIGHLIGHT_STYLES[path_prefix]='fg=#005f8e,underline'; ZSH_HIGHLIGHT_STYLES[path_approx]='fg=#795700,underline'; ZSH_HIGHLIGHT_STYLES[globbing]='fg=#5b4c99'
