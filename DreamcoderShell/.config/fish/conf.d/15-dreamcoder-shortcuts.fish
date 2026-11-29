@@ -84,15 +84,9 @@ if status is-interactive
         alias cat='bat --paging=never'
     end
 
-    # fd (better find)
-    if command -q fd
-        alias find='fd'
-    end
-
-    # rg (better grep)
-    if command -q rg
-        alias grep='rg'
-    end
+    # find -> fd and grep -> rg are abbreviations in 60-abbreviations.fish: an
+    # alias is a function, so it would also replace those commands inside
+    # every other fish function and script that calls them.
 
     # zoxide (better cd)
     if command -q zoxide
@@ -100,22 +94,14 @@ if status is-interactive
         alias cdi='zi'
     end
 
-    # Modern replacements (graceful fallback)
-    if command -q procs
-        alias ps='procs'
-    end
-    if command -q btm
-        alias top='btm'
-    end
-    if command -q dua
-        alias du='dua'
-    end
-    if command -q duf
-        alias df='duf'
-    end
-    if command -q sd
-        alias sed='sd'
-    end
+    # Modern replacements as abbreviations: they expand only for what you type,
+    # so functions that call ps, du, df or sed keep the real tools (sd and dua
+    # take different arguments).
+    command -q procs; and abbr -a ps procs
+    command -q btm; and abbr -a top btm
+    command -q dua; and abbr -a du dua
+    command -q duf; and abbr -a df duf
+    command -q sd; and abbr -a sed sd
 
     ## ─── Quick navigation ─────────────────────────────────
     alias home='cd ~'
