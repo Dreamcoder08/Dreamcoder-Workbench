@@ -217,9 +217,18 @@ done
 # ── 3. Colour file chain ────────────────────────────────────────────────────
 section '3. Colour file chain'
 
-check_symlink "${CONFIG_HOME}/waybar/colors.css" "" "waybar → dreamcoder"
-check_symlink "${CONFIG_HOME}/wlogout/colors.css" "../../waybar/colors.css" "wlogout → waybar"
-check_symlink "${CONFIG_HOME}/swaync/colors.css" "../../waybar/colors.css" "swaync → waybar"
+# ML4W 2.16+ keeps waybar/colors.css as a regular file the theme sync writes,
+# so check its content (a link into a Dreamcoder variant also passes).
+if waybar_colors_is_dreamcoder "${CONFIG_HOME}/waybar/colors.css"; then
+  ok "waybar/colors.css carries Dreamcoder colours"
+elif [[ -e "${CONFIG_HOME}/waybar/colors.css" ]]; then
+  fail "waybar/colors.css has no Dreamcoder colours — run ./scripts/dreamcoder sync"
+else
+  fail "missing: ${CONFIG_HOME}/waybar/colors.css"
+fi
+# setup-hyprland.sh links these from ~/.config/<app>/ to the sibling waybar dir.
+check_symlink "${CONFIG_HOME}/wlogout/colors.css" "../waybar/colors.css" "wlogout → waybar"
+check_symlink "${CONFIG_HOME}/swaync/colors.css" "../waybar/colors.css" "swaync → waybar"
 # Hyprland colour files may be managed regular files (ML4W 2.16 ships them as
 # regular files and the theme sync writes through them), so check content.
 for hypr_colors in colors.lua colors.conf; do
@@ -346,18 +355,27 @@ fi
 # ── 7. Profile detection ────────────────────────────────────────────────────
 section '7. Machine profile'
 
-PROFILES_DIR="/DreamcoderProfiles/dreamcoder"
-HOSTNAME="$(hostname -s 2>/dev/null || echo "unknown")"
+PROFILES_DIR="${DREAMCODER_DOTS_DIR}/DreamcoderProfiles/dreamcoder"
+# `profile apply` records the chosen profile; the hostname is only a guess
+# (`hostname` is not installed on a stock Arch, so use uname).
+active_profile_file="${CONFIG_HOME}/dreamcoder/profile.json"
+PROFILE_NAME="$(jq -r '.name // empty' "${active_profile_file}" 2>/dev/null || true)"
+host_name="$(uname -n 2>/dev/null || echo unknown)"
 
-case "$(echo "${HOSTNAME}" | tr '[:upper:]' '[:lower:]')" in
-*asus* | *vivobook*) PROFILE_NAME="asus-vivobook15" ;;
-*) PROFILE_NAME="default" ;;
-esac
+if [[ -n "${PROFILE_NAME}" ]]; then
+  profile_source="Active profile: ${PROFILE_NAME} (recorded by profile apply)"
+else
+  case "${host_name,,}" in
+  *asus* | *vivobook*) PROFILE_NAME="asus-vivobook15" ;;
+  *) PROFILE_NAME="default" ;;
+  esac
+  profile_source="Auto-detected profile: ${PROFILE_NAME} (hostname: ${host_name})"
+fi
 
 PROFILE_FILE="${PROFILES_DIR}/${PROFILE_NAME}.json"
 SCHEMA_FILE="${PROFILES_DIR}/profile.schema.json"
 
-ok "Auto-detected profile: ${PROFILE_NAME} (hostname: ${HOSTNAME})"
+ok "${profile_source}"
 ((++PASS))
 
 if [[ -f "$PROFILE_FILE" ]]; then
@@ -435,7 +453,7 @@ fi
 section '10. Dreamcoder generators'
 
 for script in generate-custom-lua.sh setup-hyprland.sh verify-ml4w-setup.sh validate-ml4w-profiles.py; do
-  if [[ -f "/scripts/${script}" ]]; then
+  if [[ -f "${DREAMCODER_DOTS_DIR}/scripts/${script}" ]]; then
     ok "Script available: ${script}"
     ((++PASS))
   else
