@@ -12,7 +12,7 @@ terminal_colors:
     yellow: '#795700'
     blue: '#125f94'
     magenta: '#853c70'
-    cyan: '#5b4c99'
+    cyan: '#0d5951'
     white: '#352f29'
   bright:
     black: '#5e574f'

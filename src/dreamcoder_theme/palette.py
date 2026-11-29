@@ -175,13 +175,21 @@ def adaptive_palette(
 
 def ansi(palette: dict[str, str]) -> list[str]:
     mode_name = detect_mode(palette)
-    dark_cyan = mix(palette["success"], palette["info"], 0.5) if mode_name == "dark" else None
-    dark_overrides = (
-        {6: dark_cyan, 14: mix(dark_cyan, palette["text"], 0.15)} if dark_cyan is not None else {}
-    )
+    # Slot 6 (cyan) comes from the mode's ``ansi_cyan`` token when it has one:
+    # the generic ``lavender`` slot read as a second blue (Light) or a second
+    # magenta (Dark). Dark also derives its bright cyan (slot 14) from it.
+    cyan = palette.get("ansi_cyan")
+    if cyan is None and mode_name == "dark":
+        # Dark palettes without the token (frozen or adaptive) keep the derivation.
+        cyan = mix(palette["success"], palette["info"], 0.5)
+    overrides: dict[int, str] = {}
+    if cyan is not None:
+        overrides[6] = cyan
+        if mode_name == "dark":
+            overrides[14] = mix(cyan, palette["text"], 0.15)
     safe = []
     for index, key in enumerate(ANSI_KEY_NAMES):
-        color = dark_overrides[index] if index in dark_overrides else resolve_color(palette, key)
+        color = overrides[index] if index in overrides else resolve_color(palette, key)
         if not color.startswith("#"):
             raise ValueError(f"ANSI key {key!r} resolved to non-hex {color!r}")
         safe.append(guard(color, palette["bg"], mode_name))
