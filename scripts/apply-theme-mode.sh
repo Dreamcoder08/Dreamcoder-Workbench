@@ -116,6 +116,8 @@ signal_kitty
 # the ML4W selector must not break the mode switch.
 install_waybar_override "${DREAMCODER_DOTS_DIR}" || true
 restart_waybar
+# swaync's colors.css links into Waybar's colours, which now point at MODE.
+reload_swaync
 
 # --- tmux integration: propagate theme to running sessions ---
 KANAGAWA_DIR="${HOME}/.tmux/plugins/tmux-kanagawa"
