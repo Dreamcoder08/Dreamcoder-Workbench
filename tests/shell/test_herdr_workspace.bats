@@ -14,7 +14,13 @@ setup() {
 }
 
 @test "herdr-workspace-dev.sh rejects a missing project directory" {
-  run "$SCRIPTS_DIR/herdr-workspace-dev.sh" /no-such-dir-xyz
+  # A fake herdr on PATH: the directory check must be reached whether or not
+  # the machine has herdr installed, and the real CLI must never be called.
+  fake="$(mktemp -d)"
+  cp "${BATS_TEST_DIRNAME}/fake_herdr.bash" "${fake}/herdr"
+  chmod +x "${fake}/herdr"
+  run env PATH="${fake}:${PATH}" "$SCRIPTS_DIR/herdr-workspace-dev.sh" /no-such-dir-xyz
+  rm -rf "${fake}"
   [ "$status" -ne 0 ]
   [[ "$output" == *"not a directory"* ]]
 }
