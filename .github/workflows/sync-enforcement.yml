@@ -19,18 +19,20 @@ jobs:
         with:
           python-version: "3.12"
 
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+
       - name: Install package
-        run: |
-          pip install --upgrade pip
-          pip install -e ".[dev]"
+        run: uv sync --frozen --python 3.12
 
       - name: Run offline repository sync verifier
         env:
           PYTHONPATH: src
-        run: python3 scripts/verify-repo-sync.py
+        run: uv run python scripts/verify-repo-sync.py
 
       - name: Run synchronization tests
-        run: python -m pytest tests/test_herdr_contract.py tests/test_herdr_theme_generation.py tests/test_deploy_profiles.py tests/test_verify_repo_sync.py tests/test_upstream_diff.py -v --tb=short
+        run: uv run python -m pytest tests/test_herdr_contract.py tests/test_herdr_theme_generation.py tests/test_deploy_profiles.py tests/test_verify_repo_sync.py tests/test_upstream_diff.py -v --tb=short
 
   shell-dispatch:
     name: Shell dispatcher syntax and tests

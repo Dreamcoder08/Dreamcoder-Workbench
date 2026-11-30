@@ -46,14 +46,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+
       - name: Install dependencies
         run: |
           sudo apt-get install -y jq
-          pip install jsonschema --break-system-packages || pip install jsonschema
+          uv sync --frozen
 
       - name: Run comprehensive profile validation
         run: |
-          python3 scripts/validate-ml4w-profiles.py --ci
+          uv run python scripts/validate-ml4w-profiles.py --ci
 
   bats-tests:
     name: BATS tests
@@ -114,10 +118,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+
       - name: Install Python dependencies
-        run: |
-          pip install --upgrade pip
-          pip install -e ".[dev]"
+        run: uv sync --frozen
 
       # Active-mode mirrors are generated and gitignored, so a fresh checkout
       # lacks them. Render them into the repo only (DREAMCODER_WRITE_LIVE=0),
@@ -129,12 +135,12 @@ jobs:
           HOME: ${{ runner.temp }}/dreamcoder-home
         run: |
           mkdir -p "$HOME"
-          ./scripts/dreamcoder sync
+          uv run ./scripts/dreamcoder sync
 
       - name: Theme health check
         env:
           PYTHONPATH: src
-        run: python scripts/verify-theme-health.py
+        run: uv run python scripts/verify-theme-health.py
 
       - name: Shellcheck all scripts
         run: |
