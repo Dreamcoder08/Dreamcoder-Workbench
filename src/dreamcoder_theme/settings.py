@@ -65,6 +65,10 @@ class ThemePaths:
     ml4w_colors: tuple[Path, ...] | None = None
     # ML4W's shared Quickshell fill opacity, driven by the panel token.
     ml4w_quickshell_opacity: Path | None = None
+    # ML4W's single-colour files (primary, secondary, ...) read by the app switcher.
+    ml4w_color_roles: Path | None = None
+    # quickshell-overview's palette (SUPER+Tab overview).
+    quickshell_overview_colors: Path | None = None
     gtk3_canonical: Path | None = None
     gtk3_state: Path | None = None
     gtk4_config: Path | None = None
@@ -198,6 +202,15 @@ def theme_paths() -> ThemePaths:
             os.environ.get(
                 "DREAMCODER_ML4W_QS_OPACITY",
                 config_home / "ml4w/settings/quickshell-opacity",
+            )
+        ),
+        ml4w_color_roles=Path(
+            os.environ.get("DREAMCODER_ML4W_COLOR_ROLES", config_home / "ml4w/colors")
+        ),
+        quickshell_overview_colors=Path(
+            os.environ.get(
+                "DREAMCODER_QS_OVERVIEW_COLORS",
+                data_home / "quickshell-overview/common/Appearance.colors.qml",
             )
         ),
         wallpaper=Path(os.environ.get("DREAMCODER_WALLPAPER", "")),

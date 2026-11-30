@@ -24,6 +24,7 @@ RUNNER_FIXTURE="${BATS_TEST_DIRNAME}/../fixtures/ml4w/ml4w-wallpaper-2.17.1"
 LISTENER_FIXTURE="${BATS_TEST_DIRNAME}/../fixtures/ml4w/gtk-theme-switcher-2.17.1"
 MATUGEN_FIXTURE="${BATS_TEST_DIRNAME}/../fixtures/ml4w/matugen-config-2.17.1.toml"
 WORKSPACES_FIXTURE="${BATS_TEST_DIRNAME}/../fixtures/ml4w/WorkspacesModule-2.17.1.qml"
+OVERVIEW_FIXTURE="${BATS_TEST_DIRNAME}/../fixtures/ml4w/OverviewWidget-d763987.qml"
 
 setup() {
     TEST_DIR="$(mktemp -d)"
@@ -54,6 +55,9 @@ setup() {
     # Same for the live Quickshell status bar module.
     export ML4W_QS_WORKSPACES="${TEST_DIR}/WorkspacesModule.qml"
     cp "${WORKSPACES_FIXTURE}" "${ML4W_QS_WORKSPACES}"
+    # And the live quickshell-overview widget.
+    export ML4W_QS_OVERVIEW="${TEST_DIR}/OverviewWidget.qml"
+    cp "${OVERVIEW_FIXTURE}" "${ML4W_QS_OVERVIEW}"
 }
 
 teardown() {
@@ -364,11 +368,12 @@ PY
     [ "$status" -eq 0 ]
     before="$(template_ids "${MATUGEN_FIXTURE}")"
     after="$(template_ids "${MATUGEN_CONFIG}")"
-    for owned in hyprland hyprland-lua waybar rofi swaync colorsjson ml4w_dotfiles_settings ml4w_dock ml4w_powermenu; do
+    for owned in hyprland hyprland-lua waybar rofi swaync colorsjson ml4w_dotfiles_settings ml4w_dock ml4w_powermenu \
+        primary secondary on_surface on_primary quickshell_overview; do
         [[ " ${before} " == *" ${owned} "* ]]
         [[ " ${after} " != *" ${owned} "* ]]
     done
-    for kept in kitty btop gtk3 gtk4 quickshell_overview; do
+    for kept in kitty btop gtk3 gtk4; do
         [[ " ${after} " == *" ${kept} "* ]]
     done
 }
@@ -553,4 +558,43 @@ run_hooks_with_path() {
     run run_hooks
     [ "$status" -eq 0 ]
     [ ! -e "${ML4W_QS_WORKSPACES}" ]
+}
+
+# ── quickshell-overview: empty workspace numbers ────────────────────────────
+# The overview draws each empty workspace's number at 20% of colOnLayer1:
+# 1.5:1 on Dreamcoder. 60% clears the 3:1 large-text minimum in both modes
+# (4.7:1 Dark, 3.8:1 Light) and stays a watermark behind window previews.
+
+@test "overview: empty workspace numbers are raised from 20% to 60% opacity" {
+    run run_hooks
+    [ "$status" -eq 0 ]
+    ! grep -q 'colOnLayer1, 0.8)' "${ML4W_QS_OVERVIEW}"
+    [ "$(grep -c 'transparentize(Appearance.colors.colOnLayer1, 0.4) // Dreamcoder' "${ML4W_QS_OVERVIEW}")" -eq 1 ]
+    diff <(grep -v 'transparentize(Appearance.colors.colOnLayer1' "${OVERVIEW_FIXTURE}") \
+         <(grep -v 'transparentize(Appearance.colors.colOnLayer1' "${ML4W_QS_OVERVIEW}")
+}
+
+@test "overview: re-running leaves the widget byte-identical" {
+    run_hooks >/dev/null
+    cp "${ML4W_QS_OVERVIEW}" "${TEST_DIR}/first.qml"
+    run run_hooks
+    [ "$status" -eq 0 ]
+    cmp -s "${TEST_DIR}/first.qml" "${ML4W_QS_OVERVIEW}"
+    [[ "$output" == *"overview workspace numbers already current"* ]]
+}
+
+@test "overview: an unknown widget shape is left untouched with a warning" {
+    printf 'Item { opacity: 0.3 }\n' >"${ML4W_QS_OVERVIEW}"
+    cp "${ML4W_QS_OVERVIEW}" "${TEST_DIR}/before.qml"
+    run run_hooks
+    [ "$status" -eq 0 ]
+    cmp -s "${TEST_DIR}/before.qml" "${ML4W_QS_OVERVIEW}"
+    [[ "$output" == *"overview workspace numbers not found"* ]]
+}
+
+@test "overview: a missing widget is skipped without failing" {
+    rm "${ML4W_QS_OVERVIEW}"
+    run run_hooks
+    [ "$status" -eq 0 ]
+    [ ! -e "${ML4W_QS_OVERVIEW}" ]
 }
