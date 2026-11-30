@@ -128,6 +128,14 @@ raises the empty workspace opacity in the ML4W module; an upgrade restores 45%,
 so re-run it (or `dreamcoder repair`). Override the module path with
 `ML4W_QS_WORKSPACES`.
 
+Tray icons come from the applications, not from the palette. Quickshell
+resolves their names with `QS_ICON_THEME`; when it is unset, `ml4w-autostart`
+falls back to the GTK icon theme (`breeze`, dark glyphs), so symbolic icons such
+as nm-applet's wifi drop to 1.38:1 on the Dark bar. `custom.lua` exports
+`QS_ICON_THEME=breeze-dark`: light glyphs reach 20.5:1 on the Dark bar and
+7.0:1 on the accent chip that the tray draws behind icons in Light. It takes
+effect on the next login. To apply it now, restart `qs` from that environment.
+
 `tests/ml4w/keybindings_variant.bats` fails on any new collision between the
 variant and the profile; there are no exceptions. The profile owns
 `SUPER + SHIFT + arrows` (move window), so the variant's keyboard resize sits on
