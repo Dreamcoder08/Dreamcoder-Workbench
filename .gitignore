@@ -92,3 +92,7 @@ uv.lock
 
 # Local scratch (agent and tool work dirs); never part of the repository.
 /.tmp/
+
+# Archify renders this from the tracked .json; regenerate it locally (820 KB,
+# above the pre-commit large-file limit).
+docs/diagrams/*.architecture.html
