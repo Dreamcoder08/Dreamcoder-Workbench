@@ -20,21 +20,11 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Topic :: Desktop Environment",
 ]
 dependencies = ["jinja2>=3.0"]
-[project.optional-dependencies]
-dev = [
-  "pytest>=7",
-  "pytest-cov>=4",
-  "ruff>=0.7",
-  "mypy>=1.15",
-  "jsonschema>=4",
-  "types-jsonschema>=4",
-  "jedi-language-server>=0.41",
-  "pyyaml>=6",
-]
-
 [project.urls]
 Homepage = "https://github.com/Gentleman-Programming/dreamcoder-dots"
 Repository = "https://github.com/Gentleman-Programming/dreamcoder-dots"
@@ -113,5 +103,26 @@ relative_files = true
 show_missing = true
 fail_under = 80
 
+# Single source of truth for contributor tooling. Versions are pinned to the
+# newest release inside the repository's supply-chain window (see the
+# `exclude-newer` note in CONTRIBUTING). The pre-commit hook revisions in
+# .pre-commit-config.yaml must match these exact versions.
 [dependency-groups]
-dev = ["mypy>=2.1.0"]
+dev = [
+  "pytest==9.1.1",
+  "pytest-cov==7.1.0",
+  "ruff==0.15.20",
+  "mypy==2.1.0",
+  "jsonschema==4.26.0",
+  "types-jsonschema==4.26.0.20260518",
+  "jedi-language-server==0.47.0",
+  "pyyaml==6.0.3",
+  "pre-commit==4.6.0",
+  "build==1.5.0",
+]
+
+# Supply-chain policy, versioned with the project so `uv lock` behaves the same
+# on every machine: refuse packages published after the cutoff. The dev pins
+# above are the newest releases inside this window.
+[tool.uv]
+exclude-newer = "2026-06-28T00:00:00Z"

@@ -55,7 +55,8 @@ src/dreamcoder_theme.egg-info/
 target/
 Thumbs.db
 # uv
-uv.lock
+# uv.lock is tracked: CI installs with `uv sync --frozen`, so the lockfile is
+# the contract between a local environment and the runner.
 # Generated active-mode mirrors (odd/tasks/active-mirrors-untracked.md).
 # `dreamcoder sync` rewrites each of these for the current Light/Dark mode;
 # a fresh clone generates them with `DREAMCODER_WRITE_LIVE=0 ./scripts/dreamcoder sync`.

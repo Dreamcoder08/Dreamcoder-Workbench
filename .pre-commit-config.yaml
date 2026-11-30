@@ -9,18 +9,20 @@ repos:
       - id: check-added-large-files
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.16.2
+    rev: v0.15.20
     hooks:
       - id: ruff
         args: [--fix]
       - id: ruff-format
 
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v2.3.0
+    rev: v2.1.0
     hooks:
       - id: mypy
         args: [--config-file=pyproject.toml, src]
-        additional_dependencies: [PyQt6-stubs, types-jsonschema]
+        additional_dependencies:
+          - PyQt6-stubs==20250824
+          - types-jsonschema==4.26.0.20260518
         pass_filenames: false
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
@@ -34,31 +36,31 @@ repos:
     hooks:
       - id: pytest
         name: Run test suite
-        entry: python -m pytest tests/ -q
+        entry: uv run python -m pytest tests/ -q
         language: system
         files: ^(src/dreamcoder_theme/.*\.py|tests/.*\.py|DreamcoderThemes/dreamcoder/tokens(\.schema)?\.json|pyproject\.toml)$
         pass_filenames: false
       - id: validate-markdown-links
         name: Validate markdown links
-        entry: python scripts/validate-markdown-links.py
+        entry: uv run python scripts/validate-markdown-links.py
         language: system
         types: [markdown]
         pass_filenames: true
       - id: dreamcoder-theme-validate
         name: Validate Dreamcoder theme tokens
-        entry: env PYTHONPATH=src python scripts/verify-theme-health.py
+        entry: env PYTHONPATH=src uv run python scripts/verify-theme-health.py
         language: system
         files: ^(DreamcoderThemes/dreamcoder/.*\.json|DreamcoderAntigravity/.*\.json|src/dreamcoder_theme/.*|scripts/(verify-theme-health|generate-dark-css)\.py)$
         pass_filenames: false
       - id: dreamcoder-preview-regenerate
         name: Regenerate theme preview
-        entry: python scripts/generate-theme-preview.py && git diff --quiet --exit-code docs/generated/dreamcoder-theme-preview.md
+        entry: uv run python scripts/generate-theme-preview.py && git diff --quiet --exit-code docs/generated/dreamcoder-theme-preview.md
         language: system
         files: ^(DreamcoderThemes/dreamcoder/.*\.json|src/dreamcoder_theme/.*|scripts/generate-theme-preview\.py)$
         pass_filenames: false
       - id: ml4w-profile-validate
         name: Validate ML4W profile JSON files
-        entry: python3 scripts/validate-ml4w-profiles.py --ci
+        entry: uv run python scripts/validate-ml4w-profiles.py --ci
         language: system
         files: ^DreamcoderProfiles/dreamcoder/.*\.json$
         pass_filenames: false

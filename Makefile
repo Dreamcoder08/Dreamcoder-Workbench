@@ -1,16 +1,18 @@
 .PHONY: install test coverage build clean lint python-lint shell-lint type-check format adr
 
+# uv owns the environment; every Python target runs through `uv run` so no
+# shell activation is required and the versions come from uv.lock.
 install:
-	pip install -e ".[dev]"
+	uv sync
 
 test:
-	python -m pytest tests/ -v
+	uv run pytest tests/ -v
 
 coverage:
-	python -m pytest tests/ --cov=dreamcoder_theme --cov-report=term-missing
+	uv run pytest tests/ --cov=dreamcoder_theme --cov-report=term-missing
 
 build:
-	python -m build
+	uv run python -m build
 
 clean:
 	rm -rf dist/ build/ *.egg-info/ src/*.egg-info/
@@ -18,18 +20,18 @@ clean:
 lint: python-lint shell-lint type-check
 
 python-lint:
-	ruff check src/ tests/
-	ruff format --check src/ tests/
+	uv run ruff check src/ tests/
+	uv run ruff format --check src/ tests/
 
 shell-lint:
 	find scripts/ -name '*.sh' -exec shellcheck --shell=bash {} +
 
 type-check:
 	# Same pinned mypy, stubs and config as the commit hook; no global mypy needed.
-	pre-commit run mypy --all-files
+	uv run pre-commit run mypy --all-files
 
 format:
-	ruff format src/ tests/
+	uv run ruff format src/ tests/
 
 adr:
 	@echo "=== Architecture Decision Records ==="

@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.11", "3.12", "3.14"]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,24 +35,26 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+
       - name: Install GTK fixtures
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libgtk-3-dev libgtk-4-dev
 
       - name: Install package
-        run: |
-          pip install --upgrade pip
-          pip install -e ".[dev]"
+        run: uv sync --frozen --python ${{ matrix.python-version }}
 
       - name: Lint (ruff)
-        run: ruff check src/ tests/
+        run: uv run ruff check src/ tests/
 
       - name: Format check (ruff)
-        run: ruff format --check src/ tests/
+        run: uv run ruff format --check src/ tests/
 
       - name: Type check (mypy)
-        run: mypy src/
+        run: uv run mypy src/
 
       - name: Shell check
         run: git ls-files 'scripts/*.sh' 'lib/*.sh' 'DreamcoderShell/*.sh' 'DreamcoderShell/**/*.sh' | xargs shellcheck --shell=bash --severity=warning
@@ -67,21 +69,21 @@ jobs:
           HOME: ${{ runner.temp }}/dreamcoder-home
         run: |
           mkdir -p "$HOME"
-          ./scripts/dreamcoder sync
+          uv run ./scripts/dreamcoder sync
 
       - name: Run tests
-        run: python -m pytest tests/ -v --tb=short
+        run: uv run python -m pytest tests/ -v --tb=short
 
       - name: Coverage
-        run: python -m pytest tests/ --cov=dreamcoder_theme --cov-fail-under=80
+        run: uv run python -m pytest tests/ --cov=dreamcoder_theme --cov-fail-under=80
 
       - name: Run theme health check
         env:
           PYTHONPATH: src
-        run: python scripts/verify-theme-health.py
+        run: uv run python scripts/verify-theme-health.py
 
       - name: Generate theme preview
-        run: python scripts/generate-theme-preview.py
+        run: uv run python scripts/generate-theme-preview.py
 
       - name: Check for uncommitted changes
         run: |
