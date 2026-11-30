@@ -62,6 +62,9 @@ setup() {
     export SWAYNC_DIR="${TEST_DIR}/swaync"
     mkdir -p "${SWAYNC_DIR}"
     printf '@import "themes/glass/style.css";\n' >"${SWAYNC_DIR}/style.css"
+    # And the live ALT+Tab app switcher.
+    export ML4W_APP_SWITCHER="${TEST_DIR}/AppSwitcher.qml"
+    cp "${BATS_TEST_DIRNAME}/../fixtures/ml4w/AppSwitcher-8aca395.qml" "${ML4W_APP_SWITCHER}"
 }
 
 teardown() {
@@ -636,4 +639,11 @@ run_hooks_with_path() {
     run run_hooks
     [ "$status" -eq 0 ]
     [ ! -e "${SWAYNC_DIR}" ]
+}
+
+@test "app switcher: the hooks route its colours through the active mode" {
+    run run_hooks
+    [ "$status" -eq 0 ]
+    grep -q 'Dreamcoder: mode colours' "${ML4W_APP_SWITCHER}"
+    ! grep -q 'Qt.rgba(1.0, 1.0, 1.0' "${ML4W_APP_SWITCHER}"
 }

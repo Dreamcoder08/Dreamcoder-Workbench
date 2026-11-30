@@ -59,6 +59,7 @@ MATUGEN_OFF_PREFIX='#dreamcoder-off# '
 ML4W_QS_WORKSPACES="${ML4W_QS_WORKSPACES:-${HOME}/.config/quickshell/StatusbarApp/WorkspacesModule.qml}"
 ML4W_QS_OVERVIEW="${ML4W_QS_OVERVIEW:-${HOME}/.local/share/quickshell-overview/modules/overview/OverviewWidget.qml}"
 SWAYNC_DIR="${SWAYNC_DIR:-${HOME}/.config/swaync}"
+ML4W_APP_SWITCHER="${ML4W_APP_SWITCHER:-${HOME}/.local/share/hypr-app-switcher/modules/appswitcher/AppSwitcher.qml}"
 # Assets ship next to this script, whatever DREAMCODER_DOTS_DIR points at.
 HOOKS_REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 # Matugen templates whose output is a file Dreamcoder owns. swaync/colors.css is a symlink
@@ -342,6 +343,13 @@ hook_swaync_overrides() {
   printf '✓ swaync overrides imported after the theme: %s\n' "${style}"
 }
 
+# The ALT+Tab switcher hardcodes a warm-black panel and white overlays; only its
+# accent followed the theme. The patch reads surface/text from colors.json.
+# Switcher updates restore upstream; re-run this script then.
+hook_app_switcher() {
+  python3 "${HOOKS_REPO_DIR}/scripts/patch-app-switcher-colors.py" "${ML4W_APP_SWITCHER}"
+}
+
 hook_waypaper() {
   if [[ ! -f "${WAYPAPER_CONFIG}" ]]; then
     printf '✓ waypaper config absent (not used by ML4W 2.17), skipped\n'
@@ -371,6 +379,7 @@ hook_waypaper
 hook_qs_workspaces
 hook_qs_overview
 hook_swaync_overrides
+hook_app_switcher
 
 "${DREAMCODER_DOTS_DIR}/scripts/theme-auto.sh"
 printf '✓ Dreamcoder ML4W hooks applied\n'
