@@ -178,6 +178,13 @@ do
   end
 end
 
+-- Quickshell icon theme. ML4W's tray draws application icons on a dark
+-- substrate in both modes (the bar in Dark, an accent chip in Light), but
+-- ml4w-autostart falls back to the GTK icon theme (breeze: dark glyphs) when
+-- this is unset, which leaves symbolic tray icons such as nm-applet's wifi
+-- invisible on the dark bar. breeze-dark draws light glyphs.
+hl.env("QS_ICON_THEME", "breeze-dark")
+
 local mainMod = "${SUPER_MOD}"
 
 -- Keybindings (${BINDINGS_COUNT} total)

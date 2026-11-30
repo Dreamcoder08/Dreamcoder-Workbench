@@ -157,3 +157,12 @@ load '../helpers/setup'
   bash "${DREAMCODER_DOTS_DIR}/scripts/generate-custom-lua.sh" --profile default >/dev/null
   [ "$(grep -c 'require("dreamcoder-colors")' "${HOME}/.config/hypr/custom.lua")" -eq 1 ]
 }
+
+@test "generate-custom-lua: exports a light-on-dark icon theme for Quickshell" {
+  # ml4w-autostart falls back to the GTK icon theme (breeze, dark glyphs)
+  # when QS_ICON_THEME is unset, which hides tray icons on the dark bar.
+  run bash "${DREAMCODER_DOTS_DIR}/scripts/generate-custom-lua.sh" \
+    --profile default --dry-run
+  [ "$status" -eq 0 ]
+  [[ "$output" == *'hl.env("QS_ICON_THEME", "breeze-dark")'* ]]
+}
