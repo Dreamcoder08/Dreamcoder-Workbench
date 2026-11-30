@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -53,6 +54,7 @@ from .renderers import (
     nvim_content,
     nvim_dispatcher_content,
     obsidian_content,
+    obsidian_snippet_content,
     opencode_content,
     pi_theme_content,
     qt6ct_content,
@@ -66,6 +68,7 @@ from .renderers import (
     waybar_content,
     waybar_matugen_content,
     zellij_content,
+    zen_dreamcoder_content,
     zsh_syntax_content,
 )
 from .renderers_orca import sync_orca_theme
@@ -365,6 +368,78 @@ def sync_hyprtoolkit(target: Path | None, active: dict[str, str]) -> bool:
     return write_if_changed(target, hyprtoolkit_content(active), replace_symlink=True)
 
 
+ZEN_IMPORT = '@import "dreamcoder.css";'
+ZEN_STYLESHEETS_PREF = 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);'
+BACKUP_SUFFIX = ".dreamcoder-backup"
+
+
+def _backup_once(path: Path) -> None:
+    """Keep the user's original file the first time Dreamcoder changes it."""
+    backup = path.with_name(path.name + BACKUP_SUFFIX)
+    if path.is_file() and not backup.exists():
+        backup.write_bytes(path.read_bytes())
+
+
+def sync_zen_theme(profiles: tuple[Path, ...], dark: dict[str, str], light: dict[str, str]) -> bool:
+    """Install the Dreamcoder Zen theme in each profile.
+
+    Writes chrome/dreamcoder.css (both modes via light-dark()), makes
+    userChrome.css import it first, and enables userChrome loading in user.js.
+    Existing userChrome.css and user.js are backed up once before the first
+    change; their content is otherwise preserved.
+    """
+    changed = False
+    content = zen_dreamcoder_content(dark, light)
+    for profile in profiles:
+        chrome = profile / "chrome"
+        chrome.mkdir(exist_ok=True)
+        changed |= write_if_changed(chrome / "dreamcoder.css", content)
+        user_chrome = chrome / "userChrome.css"
+        current = user_chrome.read_text() if user_chrome.is_file() else ""
+        if ZEN_IMPORT not in current.splitlines():
+            _backup_once(user_chrome)
+            user_chrome.write_text(ZEN_IMPORT + "\n" + current)
+            changed = True
+        user_js = profile / "user.js"
+        prefs = user_js.read_text() if user_js.is_file() else ""
+        if ZEN_STYLESHEETS_PREF not in prefs.splitlines():
+            _backup_once(user_js)
+            separator = "" if not prefs or prefs.endswith("\n") else "\n"
+            user_js.write_text(prefs + separator + ZEN_STYLESHEETS_PREF + "\n")
+            changed = True
+    return changed
+
+
+def sync_obsidian_snippet(
+    vaults: tuple[Path, ...], dark: dict[str, str], light: dict[str, str]
+) -> bool:
+    """Install and enable the Dreamcoder snippet in each Obsidian vault.
+
+    The snippet carries .theme-dark and .theme-light, and the vault's base
+    theme is set to "system" so Obsidian follows the Dreamcoder mode. The
+    original appearance.json is backed up once before the first change.
+    """
+    changed = False
+    content = obsidian_snippet_content(dark, light)
+    for vault in vaults:
+        config = vault / ".obsidian"
+        (config / "snippets").mkdir(exist_ok=True)
+        changed |= write_if_changed(config / "snippets/dreamcoder.css", content)
+        appearance = config / "appearance.json"
+        data = json.loads(appearance.read_text()) if appearance.is_file() else {}
+        snippets = list(data.get("enabledCssSnippets", []))
+        if "dreamcoder" in snippets and data.get("theme") == "system":
+            continue
+        _backup_once(appearance)
+        if "dreamcoder" not in snippets:
+            snippets.append("dreamcoder")
+        data["enabledCssSnippets"] = snippets
+        data["theme"] = "system"
+        appearance.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+        changed = True
+    return changed
+
+
 def sync_hypr_dreamcoder_colors(target: Path | None, active: dict[str, str]) -> bool:
     """Write the Hyprland colours custom.lua loads last with the active mode.
 
@@ -495,6 +570,10 @@ def sync_active_targets(
         ),
         "ml4w_color_roles": sync_ml4w_color_roles(paths.ml4w_color_roles, active),
         "hyprtoolkit": sync_hyprtoolkit(paths.hyprtoolkit, active),
+        "zen_theme": sync_zen_theme(paths.zen_profiles or (), variants["dark"], variants["light"]),
+        "obsidian_snippet": sync_obsidian_snippet(
+            paths.obsidian_vaults or (), variants["dark"], variants["light"]
+        ),
         "hypr_dreamcoder_colors": sync_hypr_dreamcoder_colors(paths.hypr_dreamcoder_colors, active),
         "quickshell_overview_colors": sync_quickshell_overview_colors(
             paths.quickshell_overview_colors, active

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import configparser
+import json
 import os
 import tempfile
 from dataclasses import dataclass, field
@@ -71,6 +73,10 @@ class ThemePaths:
     quickshell_overview_colors: Path | None = None
     # Hyprland colours that custom.lua loads last (overrides colors.lua).
     hypr_dreamcoder_colors: Path | None = None
+    # Zen profiles (profiles.ini) and Obsidian vaults (obsidian.json) that get
+    # the Dreamcoder theme; each file carries both modes.
+    zen_profiles: tuple[Path, ...] | None = None
+    obsidian_vaults: tuple[Path, ...] | None = None
     # Hyprland's own dialogs (hyprland-guiutils).
     hyprtoolkit: Path | None = None
     gtk3_canonical: Path | None = None
@@ -140,6 +146,41 @@ def theme_mode() -> str:
     if mode not in {"dark", "light"}:
         raise SystemExit("DREAMCODER_THEME_MODE must be 'dark' or 'light'")
     return mode
+
+
+def _zen_profiles(zen_home: Path) -> tuple[Path, ...]:
+    """Zen profile directories listed in profiles.ini that exist on disk."""
+    override = os.environ.get("DREAMCODER_ZEN_PROFILES")
+    if override is not None:
+        return tuple(Path(part) for part in override.split(os.pathsep) if part)
+    parser = configparser.ConfigParser(interpolation=None)
+    try:
+        parser.read(zen_home / "profiles.ini", encoding="utf-8")
+    except (OSError, configparser.Error):
+        return ()
+    profiles = []
+    for section in parser.sections():
+        raw = parser.get(section, "Path", fallback="").strip()
+        if not section.startswith("Profile") or not raw:
+            continue
+        relative = parser.get(section, "IsRelative", fallback="1").strip() == "1"
+        path = zen_home / raw if relative else Path(raw)
+        if path.is_dir():
+            profiles.append(path)
+    return tuple(profiles)
+
+
+def _obsidian_vaults(config: Path) -> tuple[Path, ...]:
+    """Obsidian vaults listed in obsidian.json that exist on disk."""
+    override = os.environ.get("DREAMCODER_OBSIDIAN_VAULTS")
+    if override is not None:
+        return tuple(Path(part) for part in override.split(os.pathsep) if part)
+    try:
+        vaults = json.loads(config.read_text()).get("vaults", {})
+    except (OSError, ValueError, AttributeError):
+        return ()
+    paths = (Path(entry.get("path", "")) for entry in vaults.values() if isinstance(entry, dict))
+    return tuple(path for path in paths if (path / ".obsidian").is_dir())
 
 
 def _ml4w_colors_paths(config_home: Path, data_home: Path) -> tuple[Path, ...]:
@@ -223,6 +264,8 @@ def theme_paths() -> ThemePaths:
         hyprtoolkit=Path(
             os.environ.get("DREAMCODER_HYPRTOOLKIT", config_home / "hypr/hyprtoolkit.conf")
         ),
+        zen_profiles=_zen_profiles(Path.home() / ".zen"),
+        obsidian_vaults=_obsidian_vaults(config_home / "obsidian/obsidian.json"),
         hypr_dreamcoder_colors=Path(
             os.environ.get("DREAMCODER_HYPR_DC_COLORS", config_home / "hypr/dreamcoder-colors.lua")
         ),

@@ -43,6 +43,7 @@ from .renderers_readme import readme_content
 from .renderers_starship import starship_content
 from .renderers_tmux import tmux_content
 from .renderers_zellij import zellij_content
+from .renderers_zen_obsidian import obsidian_snippet_content, zen_dreamcoder_content
 
 __all__ = [
     "antigravity_content",
@@ -75,6 +76,7 @@ __all__ = [
     "nvim_content",
     "nvim_dispatcher_content",
     "obsidian_content",
+    "obsidian_snippet_content",
     "opencode_content",
     "opencode_tokens",
     "pi_theme_content",
@@ -89,5 +91,6 @@ __all__ = [
     "waybar_content",
     "waybar_matugen_content",
     "zellij_content",
+    "zen_dreamcoder_content",
     "zsh_syntax_content",
 ]
