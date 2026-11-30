@@ -211,3 +211,20 @@ The script renders `theme.conf` and `metadata.desktop` from `tokens.json`
 text colour keeps WCAG AA (`tests/test_sddm_theme.py`). Rerun it after changing
 tokens. The first run copies `/etc/sddm.conf` to `/etc/sddm.conf.dreamcoder-backup`;
 `--uninstall` restores it and removes the theme.
+
+## Google Chrome
+
+```bash
+./scripts/install-chrome-theme.sh            # Dark accent #A5B4FC (default)
+./scripts/install-chrome-theme.sh --mode light
+./scripts/install-chrome-theme.sh --uninstall
+```
+
+The script sets the "Customize Chrome" colour (`browser.theme.user_color2`) of
+every profile in `~/.config/google-chrome/Local State` to the mode's accent.
+Chrome builds its light and dark palettes from that seed and keeps following
+the system mode. The managed `BrowserThemeColor` policy is not used: on Chrome
+158 it painted the frame with the seed itself and stayed light in Dark mode.
+Chrome rewrites its preferences on exit, so the script refuses to run while
+Chrome is open. The first run copies each `Preferences` to
+`Preferences.dreamcoder-backup`; `--uninstall` restores them.

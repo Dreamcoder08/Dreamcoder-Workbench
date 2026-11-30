@@ -21,7 +21,7 @@ from ._math import (
     rgb_to_hex,
     surface_guard,
 )
-from .palette_tokens import ANSI_KEY_NAMES
+from .palette_tokens import ANSI_KEY_NAMES, VARIANTS
 
 # Re-export domain functions for backward compatibility
 __all__ = [
@@ -67,6 +67,16 @@ def load_variants(
                         stacklevel=2,
                     )
     return merged
+
+
+TOKENS_FILE = Path(__file__).resolve().parents[2] / "DreamcoderThemes/dreamcoder/tokens.json"
+
+
+def mode_palette(mode: str, tokens_file: Path = TOKENS_FILE) -> dict[str, str]:
+    """The Dark or Light palette from tokens.json, for one-shot system installers."""
+    if mode not in ("dark", "light"):
+        raise ValueError(f"mode must be dark or light, got {mode!r}")
+    return load_variants(VARIANTS, tokens_file)[mode]
 
 
 def matugen_mode_name(mode_name: str) -> str:
