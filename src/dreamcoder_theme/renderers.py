@@ -40,6 +40,7 @@ from .renderers_lazygit import lazygit_content
 from .renderers_opencode import opencode_content, opencode_tokens
 from .renderers_pi import pi_theme_content
 from .renderers_readme import readme_content
+from .renderers_sddm import sddm_metadata_content, sddm_theme_conf_content
 from .renderers_starship import starship_content
 from .renderers_tmux import tmux_content
 from .renderers_zellij import zellij_content
@@ -85,6 +86,8 @@ __all__ = [
     "readme_content",
     "rofi_content",
     "rofi_matugen_content",
+    "sddm_metadata_content",
+    "sddm_theme_conf_content",
     "starship_content",
     "tmux_content",
     "warp_content",
