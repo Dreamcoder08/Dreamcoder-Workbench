@@ -169,3 +169,24 @@ Use the [Dark state validation reference](dark-theme-validation.md) for cross-ap
 ## Adding new targets
 
 Follow the renderer and testing workflow in [Contributing](../../CONTRIBUTING.md), under “Add or change a theme renderer”. Review target-specific output and application behavior separately from generation.
+
+## Zen and Obsidian
+
+Both apps switch between light and dark themselves, so each gets one file that
+carries both Dreamcoder palettes:
+
+- **Zen:** every profile listed in `~/.zen/profiles.ini` gets
+  `chrome/dreamcoder.css`. It sets Zen's colour variables and paints the frame
+  (`#zen-browser-background`, `#zen-toolbar-background`) with `light-dark()`, so
+  it follows the system mode. `userChrome.css` imports it first, and `user.js`
+  enables `toolkit.legacyUserProfileCustomizations.stylesheets`. Zen loads it on
+  the next start.
+- **Obsidian:** every vault in `~/.config/obsidian/obsidian.json` gets the
+  `dreamcoder` snippet (`.theme-dark` and `.theme-light`). It is enabled in
+  `appearance.json`, and the base theme is set to `system`.
+
+Before the first change, `user.js`, `userChrome.css` and `appearance.json` are
+copied to `*.dreamcoder-backup`. To revert an app, restore those backups and
+delete `chrome/dreamcoder.css` or `snippets/dreamcoder.css`. Override the
+targets with `DREAMCODER_ZEN_PROFILES` and `DREAMCODER_OBSIDIAN_VAULTS`
+(`os.pathsep`-separated; empty disables).
