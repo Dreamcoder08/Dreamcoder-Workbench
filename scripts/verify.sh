@@ -25,10 +25,10 @@ for path in "${CONFIG_HOME}/kitty" "${CONFIG_HOME}/ghostty" "${CONFIG_HOME}/fast
 # ─── Extended symlink checks (T9) ───────────────────
 echo "--- Symlink checks ---"
 HYPR_DC_LUA="${CONFIG_HOME}/hypr/dreamcoder-colors.lua"
-if [[ -L "${HYPR_DC_LUA}" ]]; then
-  ok "dreamcoder-colors.lua symlink: $(readlink "${HYPR_DC_LUA}")"
+if [[ -f "${HYPR_DC_LUA}" && ! -L "${HYPR_DC_LUA}" ]]; then
+  ok "dreamcoder-colors.lua written by the sync"
 else
-  fail "dreamcoder-colors.lua missing or not a symlink"
+  fail "dreamcoder-colors.lua missing or a legacy symlink (run: dreamcoder sync)"
 fi
 
 BTOP_THEME="${CONFIG_HOME}/btop/themes/dreamcoder.theme"
