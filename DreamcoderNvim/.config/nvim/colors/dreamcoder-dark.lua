@@ -1403,3 +1403,38 @@ end
     fg = "#C7C7C7",
     bg = "#0B0B0B"
   })
+
+
+-- ── Lualine Theme ───────────────────────────────────────────
+vim.g.dreamcoder_lualine_theme = {
+  normal = {
+    a = { fg = "#000000", bg = "#A5B4FC", gui = "bold" },
+    b = { fg = "#E6E6E6", bg = "#1F1F1F" },
+    c = { fg = "#E6E6E6", bg = "#0D0D0F" },
+  },
+  insert = {
+    a = { fg = "#000000", bg = "#34D399", gui = "bold" },
+    b = { fg = "#E6E6E6", bg = "#1F1F1F" },
+    c = { fg = "#E6E6E6", bg = "#0D0D0F" },
+  },
+  visual = {
+    a = { fg = "#000000", bg = "#D8B4FE", gui = "bold" },
+    b = { fg = "#E6E6E6", bg = "#1F1F1F" },
+    c = { fg = "#E6E6E6", bg = "#0D0D0F" },
+  },
+  replace = {
+    a = { fg = "#000000", bg = "#FB8585", gui = "bold" },
+    b = { fg = "#E6E6E6", bg = "#1F1F1F" },
+    c = { fg = "#E6E6E6", bg = "#0D0D0F" },
+  },
+  command = {
+    a = { fg = "#000000", bg = "#FBBF24", gui = "bold" },
+    b = { fg = "#E6E6E6", bg = "#1F1F1F" },
+    c = { fg = "#E6E6E6", bg = "#0D0D0F" },
+  },
+  inactive = {
+    a = { fg = "#C7C7C7", bg = "#0B0B0B" },
+    b = { fg = "#C7C7C7", bg = "#0B0B0B" },
+    c = { fg = "#C7C7C7", bg = "#0B0B0B" },
+  },
+}

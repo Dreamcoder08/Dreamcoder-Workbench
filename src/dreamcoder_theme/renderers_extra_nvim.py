@@ -163,8 +163,43 @@ end
     lines.extend(nvim_syntax_groups(*group_args))
     lines.extend(nvim_lsp_groups(*group_args))
     lines.extend(nvim_plugin_groups(*group_args))
+    lines.append(
+        f"""-- ── Lualine Theme ───────────────────────────────────────────
+vim.g.dreamcoder_lualine_theme = {{
+  normal = {{
+    a = {{ fg = "{bg}", bg = "{c["accent"]}", gui = "bold" }},
+    b = {{ fg = "{fg}", bg = "{c["surface2"]}" }},
+    c = {{ fg = "{fg}", bg = "{c["surface1"]}" }},
+  }},
+  insert = {{
+    a = {{ fg = "{bg}", bg = "{c["sage"]}", gui = "bold" }},
+    b = {{ fg = "{fg}", bg = "{c["surface2"]}" }},
+    c = {{ fg = "{fg}", bg = "{c["surface1"]}" }},
+  }},
+  visual = {{
+    a = {{ fg = "{bg}", bg = "{c["mauve"]}", gui = "bold" }},
+    b = {{ fg = "{fg}", bg = "{c["surface2"]}" }},
+    c = {{ fg = "{fg}", bg = "{c["surface1"]}" }},
+  }},
+  replace = {{
+    a = {{ fg = "{bg}", bg = "{c["error"]}", gui = "bold" }},
+    b = {{ fg = "{fg}", bg = "{c["surface2"]}" }},
+    c = {{ fg = "{fg}", bg = "{c["surface1"]}" }},
+  }},
+  command = {{
+    a = {{ fg = "{bg}", bg = "{c["warning"]}", gui = "bold" }},
+    b = {{ fg = "{fg}", bg = "{c["surface2"]}" }},
+    c = {{ fg = "{fg}", bg = "{c["surface1"]}" }},
+  }},
+  inactive = {{
+    a = {{ fg = "{c["muted"]}", bg = "{c["surface0"]}" }},
+    b = {{ fg = "{c["muted"]}", bg = "{c["surface0"]}" }},
+    c = {{ fg = "{c["muted"]}", bg = "{c["surface0"]}" }},
+  }},
+}}"""
+    )
 
-    return "\n".join(lines)
+    return "\n".join(lines).rstrip("\n") + "\n"
 
 
 from .renderer_adapters import NvimDispatcherAdapter  # noqa: E402

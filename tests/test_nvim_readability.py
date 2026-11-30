@@ -196,6 +196,29 @@ class NvimReadabilityTest(unittest.TestCase):
                     f"Light RenderMarkdownH1Bg bg {bg_match.group(1)} must be a light surface",
                 )
 
+    def test_lualine_theme_exported_from_tokens(self):
+        """Each variant must export a token-driven vim.g.dreamcoder_lualine_theme."""
+        for mode in ("dark", "light"):
+            palette = self.modes[mode]
+            rendered = nvim_content(palette)
+            self.assertIn("vim.g.dreamcoder_lualine_theme = {", rendered)
+            for section in ("normal", "insert", "visual", "replace", "command", "inactive"):
+                self.assertIn(f"{section} = {{", rendered, f"Missing lualine {section} in {mode}")
+            self.assertGreaterEqual(
+                contrast(palette["bg"], palette["accent"]),
+                4.5,
+                f"Lualine normal.a contrast too low in {mode}",
+            )
+
+    def test_init_lua_resolves_gentleman_dots_gracefully(self):
+        """init.lua must support GENTLEMAN_DOTS_DIR and avoid crashing before colorscheme."""
+        init_lua = (ROOT / "DreamcoderNvim" / ".config" / "nvim" / "init.lua").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("GENTLEMAN_DOTS_DIR", init_lua)
+        self.assertIn("vim.fn.filereadable", init_lua)
+        self.assertIn("dreamcoder_lualine_theme", init_lua)
+
 
 if __name__ == "__main__":
     unittest.main()
