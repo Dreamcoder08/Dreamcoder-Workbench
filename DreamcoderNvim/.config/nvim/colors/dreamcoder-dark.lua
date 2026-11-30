@@ -5,6 +5,11 @@
 -- Can also be loaded directly: vim.cmd.colorscheme("dreamcoder-dark")
 -- ========================================================
 
+vim.cmd("hi clear")
+if vim.fn.exists("syntax_on") == 1 then
+  vim.cmd("syntax reset")
+end
+vim.o.background = "dark"
 vim.g.colors_name = "dreamcoder-dark"
 
 local c = {
@@ -38,6 +43,11 @@ end
 -- Floating windows retain near-black functional surfaces and intentional blending.
 
   vim.api.nvim_set_hl(0, "Normal", {
+    fg = "#E6E6E6",
+    bg = "#000000"
+  })
+
+  vim.api.nvim_set_hl(0, "NormalNC", {
     fg = "#E6E6E6",
     bg = "#000000"
   })
@@ -1261,3 +1271,170 @@ end
   vim.api.nvim_set_hl(0, "GitSignsCurrentLineBlame", {
     fg = "#C7C7C7"
   })
+
+
+  -- ── Render Markdown ─────────────────────────────────
+  vim.api.nvim_set_hl(0, "RenderMarkdownH1", {
+    fg = "#A5B4FC",
+    bold = true
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownH2", {
+    fg = "#D4B5FD",
+    bold = true
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownH3", {
+    fg = "#7DD3FC",
+    bold = true
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownH4", {
+    fg = "#34D399",
+    bold = true
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownH5", {
+    fg = "#D8B4FE",
+    bold = true
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownH6", {
+    fg = "#D4B5FD",
+    bold = true
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownH1Bg", {
+    fg = "#A5B4FC",
+    bg = "#14161e",
+    bold = true
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownH2Bg", {
+    fg = "#D4B5FD",
+    bg = "#19161e",
+    bold = true
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownH3Bg", {
+    fg = "#7DD3FC",
+    bg = "#0f191e",
+    bold = true
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownH4Bg", {
+    fg = "#34D399",
+    bg = "#061912",
+    bold = true
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownH5Bg", {
+    fg = "#D8B4FE",
+    bg = "#1a161e",
+    bold = true
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownH6Bg", {
+    fg = "#D4B5FD",
+    bg = "#19161e",
+    bold = true
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownCode", {
+    bg = "#0B0B0B"
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownCodeInline", {
+    fg = "#A5B4FC",
+    bg = "#0B0B0B"
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownBullet", {
+    fg = "#A5B4FC"
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownUnchecked", {
+    fg = "#C7C7C7"
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownChecked", {
+    fg = "#34D399"
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownTodo", {
+    fg = "#FBBF24"
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownDash", {
+    fg = "#767676"
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownQuote", {
+    fg = "#C7C7C7",
+    italic = true
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownLink", {
+    fg = "#7DD3FC",
+    underline = true
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownTableHead", {
+    fg = "#A5B4FC",
+    bold = true
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownTableRow", {
+    fg = "#E6E6E6"
+  })
+
+  vim.api.nvim_set_hl(0, "RenderMarkdownTableFill", {
+    fg = "#767676"
+  })
+
+
+  -- ── Incline ─────────────────────────────────────────
+  vim.api.nvim_set_hl(0, "InclineNormal", {
+    fg = "#E6E6E6",
+    bg = "#0D0D0F"
+  })
+
+  vim.api.nvim_set_hl(0, "InclineNormalNC", {
+    fg = "#C7C7C7",
+    bg = "#0B0B0B"
+  })
+
+
+-- ── Lualine Theme ───────────────────────────────────────────
+vim.g.dreamcoder_lualine_theme = {
+  normal = {
+    a = { fg = "#000000", bg = "#A5B4FC", gui = "bold" },
+    b = { fg = "#E6E6E6", bg = "#1F1F1F" },
+    c = { fg = "#E6E6E6", bg = "#0D0D0F" },
+  },
+  insert = {
+    a = { fg = "#000000", bg = "#34D399", gui = "bold" },
+    b = { fg = "#E6E6E6", bg = "#1F1F1F" },
+    c = { fg = "#E6E6E6", bg = "#0D0D0F" },
+  },
+  visual = {
+    a = { fg = "#000000", bg = "#D8B4FE", gui = "bold" },
+    b = { fg = "#E6E6E6", bg = "#1F1F1F" },
+    c = { fg = "#E6E6E6", bg = "#0D0D0F" },
+  },
+  replace = {
+    a = { fg = "#000000", bg = "#FB8585", gui = "bold" },
+    b = { fg = "#E6E6E6", bg = "#1F1F1F" },
+    c = { fg = "#E6E6E6", bg = "#0D0D0F" },
+  },
+  command = {
+    a = { fg = "#000000", bg = "#FBBF24", gui = "bold" },
+    b = { fg = "#E6E6E6", bg = "#1F1F1F" },
+    c = { fg = "#E6E6E6", bg = "#0D0D0F" },
+  },
+  inactive = {
+    a = { fg = "#C7C7C7", bg = "#0B0B0B" },
+    b = { fg = "#C7C7C7", bg = "#0B0B0B" },
+    c = { fg = "#C7C7C7", bg = "#0B0B0B" },
+  },
+}
