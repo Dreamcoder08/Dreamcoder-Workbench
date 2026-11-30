@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Usage: doctor.sh [--ml4w]
+# Exit status: 1 when any check fails, 0 when only warnings remain.
 
 source "${DREAMCODER_DOTS_DIR:-$(cd "$(dirname "$0")/.." && pwd)}/lib/logging.sh"
 source "${DREAMCODER_DOTS_DIR}/lib/env.sh"
@@ -15,7 +17,12 @@ ML4W_CACHE="${ML4W_CACHE_DIR:-${CACHE_HOME}/ml4w/hyprland-dotfiles}"
 
 ok() { printf '  ✅ %s\n' "$*"; }
 warn() { printf '  ⚠ %s\n' "$*" >&2; }
-fail() { printf '  ❌ %s\n' "$*" >&2; }
+# Every fail() is a real problem: the standard checks exit 1 when any ran.
+FAILURES=0
+fail() {
+  printf '  ❌ %s\n' "$*" >&2
+  FAILURES=$((FAILURES + 1))
+}
 check_path() {
   if [[ -e "$1" ]]; then ok "present: $1"; else fail "missing: $1"; fi
 }
@@ -70,7 +77,18 @@ done
 # ── standard checks ─────────────────────────────────────────────────────────
 if ! $ML4W_MODE; then
   printf '\nStructured health:\n'
-  control doctor || true
+  if structured="$(control doctor 2>&1)"; then
+    printf '%s\n' "${structured}"
+    structured_failures="$(sed -nE 's/^summary: .*"fail": ([0-9]+).*/\1/p' <<<"${structured}")"
+    if [[ -z "${structured_failures}" ]]; then
+      fail 'structured health printed no summary'
+    elif ((structured_failures > 0)); then
+      fail "structured health reported ${structured_failures} failed check(s)"
+    fi
+  else
+    printf '%s\n' "${structured}"
+    fail 'structured health did not run'
+  fi
 
   printf '\nLegacy checks:\n'
   printf 'Mode: '
@@ -129,11 +147,12 @@ print(json.loads(p.read_text()).get("theme", "unset"))
   fi
 
   if health_python="$(theme_health_python)"; then
-    "${health_python}" "${DREAMCODER_DOTS_DIR}/scripts/verify-theme-health.py"
+    "${health_python}" "${DREAMCODER_DOTS_DIR}/scripts/verify-theme-health.py" \
+      || fail 'theme health reported failures'
   else
     warn 'theme health skipped: no Python with jsonschema (run: uv sync --extra dev)'
   fi
-  exit 0
+  exit $((FAILURES > 0 ? 1 : 0))
 fi
 
 # ════════════════════════════════════════════════════════════════════════════
