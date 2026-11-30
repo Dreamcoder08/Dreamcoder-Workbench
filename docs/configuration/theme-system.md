@@ -211,6 +211,8 @@ The script renders `theme.conf` and `metadata.desktop` from `tokens.json`
 text colour keeps WCAG AA (`tests/test_sddm_theme.py`). Rerun it after changing
 tokens. The first run copies `/etc/sddm.conf` to `/etc/sddm.conf.dreamcoder-backup`;
 `--uninstall` restores it and removes the theme.
+`./scripts/dreamcoder doctor` warns when the installed `theme.conf` no longer
+matches either mode, which happens after a token change.
 
 ## Google Chrome
 
@@ -228,3 +230,5 @@ the system mode. The managed `BrowserThemeColor` policy is not used: on Chrome
 Chrome rewrites its preferences on exit, so the script refuses to run while
 Chrome is open. The first run copies each `Preferences` to
 `Preferences.dreamcoder-backup`; `--uninstall` restores them.
+`./scripts/dreamcoder doctor` warns when a seeded profile no longer carries a
+Dreamcoder accent (after a token change, or a colour picked in Chrome).

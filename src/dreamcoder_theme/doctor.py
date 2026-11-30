@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import json
+import os
 import shutil
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from .chrome_theme import argb, chrome_profiles
 from .core import (
     VALID_STATUSES,
     command_exists,
@@ -15,6 +18,8 @@ from .core import (
     shell_stdout,
 )
 from .installer import installer_plan
+from .palette import mode_palette
+from .renderers_sddm import sddm_theme_conf_content
 
 
 @dataclass(frozen=True)
@@ -208,6 +213,57 @@ def _check_optional_themes() -> list[HealthCheck]:
     return opt_checks
 
 
+def _check_sddm_theme(theme_dir: Path) -> HealthCheck:
+    """The installed SDDM theme still matches what tokens.json renders."""
+    name, repair = "sddm dreamcoder theme", "./scripts/install-sddm-theme.sh --mode dark|light"
+    try:
+        installed = (theme_dir / "theme.conf").read_text()
+    except OSError:
+        return HealthCheck(name, "skip", "not installed", repair)
+    for mode in ("dark", "light"):
+        if installed == sddm_theme_conf_content(mode_palette(mode)):
+            return HealthCheck(name, "ok", f"current ({mode})", repair)
+    return HealthCheck(name, "warn", "stale: tokens changed since install", repair)
+
+
+def _check_chrome_theme(chrome_home: Path) -> HealthCheck:
+    """Chrome profiles seeded by install-chrome-theme.sh still carry an accent."""
+    name, repair = (
+        "chrome dreamcoder colour",
+        "close Chrome, then ./scripts/install-chrome-theme.sh",
+    )
+    seeded = [
+        p
+        for p in chrome_profiles(chrome_home)
+        if p.with_name(p.name + ".dreamcoder-backup").exists()
+    ]
+    if not seeded:
+        return HealthCheck(name, "skip", "not installed", repair)
+    accents = {argb(mode_palette(mode)["accent"]) for mode in ("dark", "light")}
+    drifted = []
+    for prefs in seeded:
+        try:
+            colour = (
+                json.loads(prefs.read_text()).get("browser", {}).get("theme", {}).get("user_color2")
+            )
+        except (OSError, json.JSONDecodeError):
+            colour = None
+        if colour not in accents:
+            drifted.append(prefs.parent.name)
+    if drifted:
+        return HealthCheck(name, "warn", "off the Dreamcoder accent: " + ", ".join(drifted), repair)
+    return HealthCheck(name, "ok", f"{len(seeded)} profile(s) on the Dreamcoder accent", repair)
+
+
+def _check_system_themes() -> list[HealthCheck]:
+    """One-shot installers outside the sync: they drift when tokens change."""
+    sddm_dir = Path(
+        os.environ.get("DREAMCODER_SDDM_THEME_DIR", "/usr/share/sddm/themes/dreamcoder")
+    )
+    chrome_home = Path(os.environ.get("CHROME_HOME", config_home() / "google-chrome"))
+    return [_check_sddm_theme(sddm_dir), _check_chrome_theme(chrome_home)]
+
+
 def _check_backup_freshness() -> list[HealthCheck]:
     """Check backup manifest freshness."""
     backups_dir = data_home() / "dreamcoder" / "backups"
@@ -316,6 +372,7 @@ def doctor_checks() -> list[HealthCheck]:
     checks.extend(_check_ml4w_hooks(ch))
     checks.extend(_check_optional_themes())
     checks.extend(_check_backup_freshness())
+    checks.extend(_check_system_themes())
 
     return checks
 
