@@ -131,3 +131,72 @@ run_ml4w_doctor() {
     [[ "$output" != *"Script missing"* ]]
     [[ "$output" == *"Script available: setup-hyprland.sh"* ]]
 }
+
+# ── exit status ─────────────────────────────────────────────────────────────
+# Real failures exit 1 so scripts and CI notice them; warnings alone exit 0.
+
+healthy_sandbox() {  # healthy_sandbox <structured fail count>
+    local cfg="${TEST_DIR}/.config"
+    mkdir -p "${cfg}/kitty" "${cfg}/ghostty" "${cfg}/hypr" "${cfg}/waybar" "${cfg}/rofi"
+    : >"${cfg}/starship.toml"
+    : >"${cfg}/hypr/colors.lua"
+    : >"${cfg}/hypr/colors.conf"
+    : >"${cfg}/waybar/colors.css"
+    : >"${cfg}/rofi/colors.rasi"
+    git init -q "${TEST_DIR}"
+    mkdir -p "${TEST_DIR}/src/dreamcoder_theme"
+    : >"${TEST_DIR}/src/dreamcoder_theme/__init__.py"
+    printf 'print(%s)\n' "'summary: {\"fail\": $1, \"ok\": 3, \"skip\": 0, \"warn\": 1}'" \
+        >"${TEST_DIR}/src/dreamcoder_theme/control.py"
+    # A comment-only health script passes whether python3 or bash runs it
+    # (CI's python3 has jsonschema, so the doctor really executes it there).
+    printf '# healthy\n' >"${TEST_DIR}/scripts/verify-theme-health.py"
+}
+
+run_healthy_doctor() {
+    run timeout 60 env -u PYTHONPATH XDG_CONFIG_HOME="${TEST_DIR}/.config" \
+        bash "${TEST_DIR}/scripts/doctor.sh"
+}
+
+@test "doctor: warnings alone exit 0" {
+    healthy_sandbox 0
+    run_healthy_doctor
+    [[ "$output" == *"⚠"* ]]
+    [[ "$output" != *"❌"* ]]
+    [ "$status" -eq 0 ]
+}
+
+@test "doctor: a missing themed config exits 1" {
+    healthy_sandbox 0
+    rm "${TEST_DIR}/.config/rofi/colors.rasi"
+    run_healthy_doctor
+    [[ "$output" == *"missing: ${TEST_DIR}/.config/rofi/colors.rasi"* ]]
+    [ "$status" -eq 1 ]
+}
+
+@test "doctor: failed structured checks exit 1" {
+    healthy_sandbox 2
+    run_healthy_doctor
+    [[ "$output" == *"structured health reported 2 failed check(s)"* ]]
+    [ "$status" -eq 1 ]
+}
+
+@test "doctor: a crashed structured health exits 1" {
+    healthy_sandbox 0
+    printf 'raise SystemExit(3)\n' >"${TEST_DIR}/src/dreamcoder_theme/control.py"
+    run_healthy_doctor
+    [[ "$output" == *"structured health did not run"* ]]
+    [ "$status" -eq 1 ]
+}
+
+@test "doctor: a failing theme health exits 1" {
+    healthy_sandbox 0
+    # A venv python that "has jsonschema" and runs the health script with bash.
+    mkdir -p "${TEST_DIR}/.venv/bin"
+    printf '#!/usr/bin/env bash\n[[ "$1" == -c ]] && exit 0\nexec bash "$@"\n' >"${TEST_DIR}/.venv/bin/python3"
+    chmod +x "${TEST_DIR}/.venv/bin/python3"
+    printf '#!/usr/bin/env bash\necho health-broken\nexit 1\n' >"${TEST_DIR}/scripts/verify-theme-health.py"
+    run_healthy_doctor
+    [[ "$output" == *"theme health reported failures"* ]]
+    [ "$status" -eq 1 ]
+}

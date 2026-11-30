@@ -10,6 +10,9 @@ Dreamcoder Workbench is moving from loose dotfiles to an operator-grade desktop 
 2. Preview any change with `--dry-run` before applying it
 3. Read the generated report at `docs/generated/DREAMCODER_OPERATOR_REPORT.md`
 
+`./scripts/dreamcoder doctor` (and `doctor --ml4w`) exits 1 when any check fails
+and 0 when only warnings remain, so scripts and CI can gate on it.
+
 ## Visual dashboard
 
 ```text
