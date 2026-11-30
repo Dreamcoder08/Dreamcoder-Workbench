@@ -376,11 +376,14 @@ PY
     before="$(template_ids "${MATUGEN_FIXTURE}")"
     after="$(template_ids "${MATUGEN_CONFIG}")"
     for owned in hyprland hyprland-lua waybar rofi swaync colorsjson ml4w_dotfiles_settings ml4w_dock ml4w_powermenu \
-        primary secondary on_surface on_primary quickshell_overview hyprtoolkit; do
+        primary secondary on_surface on_primary quickshell_overview hyprtoolkit \
+        kitty btop pywalfox sequences ohmyposh; do
         [[ " ${before} " == *" ${owned} "* ]]
         [[ " ${after} " != *" ${owned} "* ]]
     done
-    for kept in kitty btop gtk3 gtk4; do
+    # gtk3/gtk4 colors.css is imported first by gtk.css and fully overridden by the
+    # Dreamcoder sheet; walker stays themed for when the launcher is switched to it.
+    for kept in gtk3 gtk4 walker; do
         [[ " ${after} " == *" ${kept} "* ]]
     done
 }
@@ -516,14 +519,14 @@ run_hooks_with_path() {
 
 @test "matugen: an indented table header ends the disabled section instead of swallowing the next template" {
     # TOML allows leading whitespace before a table header: an owned section followed by an
-    # indented [templates.kitty] must not comment kitty out.
+    # indented [templates.gtk3] must not comment gtk3 out.
     printf '%s\n' '[config]' '' '[templates.hyprland]' "input_path = 'a'" "output_path = 'b'" '' \
-        '  [templates.kitty]' "  input_path = 'c'" "  output_path = 'd'" '' \
+        '  [templates.gtk3]' "  input_path = 'c'" "  output_path = 'd'" '' \
         '    [templates.waybar]' "    input_path = 'e'" "    output_path = 'f'" >"${MATUGEN_CONFIG}"
     run run_hooks
     [ "$status" -eq 0 ]
     ids="$(template_ids "${MATUGEN_CONFIG}")"
-    [[ " ${ids} " == *" kitty "* ]]
+    [[ " ${ids} " == *" gtk3 "* ]]
     [[ " ${ids} " != *" hyprland "* ]]
     [[ " ${ids} " != *" waybar "* ]]
 }
@@ -646,4 +649,10 @@ run_hooks_with_path() {
     [ "$status" -eq 0 ]
     grep -q 'Dreamcoder: mode colours' "${ML4W_APP_SWITCHER}"
     ! grep -q 'Qt.rgba(1.0, 1.0, 1.0' "${ML4W_APP_SWITCHER}"
+}
+
+@test "matugen: disabled templates keep no live post_hook" {
+    run run_hooks
+    [ "$status" -eq 0 ]
+    ! grep -E '^[[:space:]]*post_hook' "${MATUGEN_CONFIG}" | grep -qE 'kitty|ohmyposh'
 }
