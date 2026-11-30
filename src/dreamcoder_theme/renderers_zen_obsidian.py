@@ -23,7 +23,15 @@ ZEN_VARIABLES = (
     ("--zen-colors-input-bg", "surface0"),
     ("--zen-colors-primary-foreground", "text"),
     ("--zen-dialog-background", "surface0"),
-    ("--zen-main-browser-background", "bg"),
+)
+# Zen paints its frame (sidebar and toolbar) on these elements and their
+# pseudo-elements from the workspace gradient, which ZenGradientGenerator.mjs
+# sets inline; only a direct !important background replaces it (measured: the
+# sidebar went from #131313 to #000000 in Dark).
+ZEN_FRAME_SELECTORS = ",\n".join(
+    f"#{element}{pseudo}"
+    for element in ("zen-browser-background", "zen-toolbar-background")
+    for pseudo in ("", "::before", "::after")
 )
 
 
@@ -38,7 +46,13 @@ def zen_dreamcoder_content(dark: dict[str, str], light: dict[str, str]) -> str:
         f"  {name}: light-dark({light[token]}, {dark[token]}) !important;"
         for name, token in ZEN_VARIABLES
     ]
-    lines.append("}")
+    lines += [
+        "}",
+        "",
+        ZEN_FRAME_SELECTORS + " {",
+        f"  background: light-dark({light['bg']}, {dark['bg']}) !important;",
+        "}",
+    ]
     return "\n".join(lines) + "\n"
 
 

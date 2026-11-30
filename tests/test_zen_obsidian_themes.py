@@ -21,7 +21,8 @@ def test_zen_css_pairs_light_and_dark_values() -> None:
     assert (
         f"--zen-primary-color: light-dark({LIGHT['accent']}, {DARK['accent']}) !important;" in css
     )
-    assert f"--zen-main-browser-background: light-dark({LIGHT['bg']}, {DARK['bg']})" in css
+    frame = css.split("#zen-toolbar-background::after {", 1)[1]
+    assert f"background: light-dark({LIGHT['bg']}, {DARK['bg']}) !important;" in frame
 
 
 def test_obsidian_snippet_carries_both_palettes() -> None:
