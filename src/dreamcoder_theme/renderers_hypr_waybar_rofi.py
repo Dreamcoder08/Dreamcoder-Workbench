@@ -385,6 +385,10 @@ def rofi_matugen_content(c: dict[str, str]) -> str:
     r, g, b = _hex_to_rgb_int(c["bg"])
     bg_rgba = _rgb(r, g, b, 0.96)
 
+    # ML4W paints the selected row, the selected button and the search bar with
+    # @surface over a @background list, so `surface` carries the selection
+    # token: with the canvas colour the selected row was invisible.
+
     return f"""/* Dreamcoder colors for ML4W Rofi — only replaces Matugen color values. */
 * {{
     background: {bg_rgba};
@@ -416,7 +420,7 @@ def rofi_matugen_content(c: dict[str, str]) -> str:
     on-error: {c["on_error"]};
     error-container: {c["surface0"]};
     on-error-container: {c["text"]};
-    surface: {c["bg"]};
+    surface: {c["selection"]};
     on-surface: {c["text"]};
     on-surface-variant: {c["muted"]};
     outline: {c["border"]};
