@@ -190,3 +190,24 @@ copied to `*.dreamcoder-backup`. To revert an app, restore those backups and
 delete `chrome/dreamcoder.css` or `snippets/dreamcoder.css`. Override the
 targets with `DREAMCODER_ZEN_PROFILES` and `DREAMCODER_OBSIDIAN_VAULTS`
 (`os.pathsep`-separated; empty disables).
+
+## SDDM login screen
+
+The login screen runs before any session and its theme lives in root-owned
+paths, so the sync does not touch it. Install it once with:
+
+```bash
+./scripts/install-sddm-theme.sh            # Dreamcoder Dark (default)
+./scripts/install-sddm-theme.sh --mode light
+sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/dreamcoder  # preview
+```
+
+The script renders `theme.conf` and `metadata.desktop` from `tokens.json`
+(`python -m dreamcoder_theme.sddm_theme`), links the QML of
+[sddm-astronaut-theme](https://github.com/Keyitdev/sddm-astronaut-theme) into
+`/usr/share/sddm/themes/dreamcoder`, and sets `[Theme] Current=dreamcoder` in
+`/etc/sddm.conf` (it wins over `/etc/sddm.conf.d/`). The card sits on the plain
+`bg` canvas in JetBrainsMono Nerd Font, with no wallpaper or blur, and every
+text colour keeps WCAG AA (`tests/test_sddm_theme.py`). Rerun it after changing
+tokens. The first run copies `/etc/sddm.conf` to `/etc/sddm.conf.dreamcoder-backup`;
+`--uninstall` restores it and removes the theme.
