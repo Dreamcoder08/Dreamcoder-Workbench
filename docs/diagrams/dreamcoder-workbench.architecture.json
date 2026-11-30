@@ -121,7 +121,7 @@
       "id": "tests",
       "type": "security",
       "label": "Verification Suite",
-      "sublabel": "shell-tests · pytest",
+      "sublabel": "bats · pytest",
       "pos": [
         260,
         360
@@ -132,7 +132,7 @@
       ],
       "sources": [
         {
-          "path": "shell-tests/fake_herdr.bash"
+          "path": "tests/shell/fake_herdr.bash"
         },
         {
           "path": "tests/characterization/capture_legacy_sync.py"
@@ -207,7 +207,7 @@
       "title": "Verification",
       "items": [
         "doctor.sh validates host dependencies and symlink integrity",
-        "shell-tests and pytest guard profile transitions against regressions"
+        "bats and pytest guard profile transitions against regressions"
       ]
     }
   ]

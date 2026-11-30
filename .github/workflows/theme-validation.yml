@@ -7,6 +7,22 @@ on:
     branches: [main]
 
 jobs:
+  # Shell scripts and libraries change in almost every PR, so this suite runs
+  # on all of them (the ML4W workflow is path-filtered). Run the directory
+  # whole: an enumerated file list lets new test files silently never run.
+  shell:
+    name: Shell bats suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          # fish and stow let their cases run instead of skipping.
+          sudo apt-get install -y --no-install-recommends bats jq fish stow
+      - name: Run tests/shell
+        run: bats tests/shell/
+
   test:
     runs-on: ubuntu-latest
     strategy:
