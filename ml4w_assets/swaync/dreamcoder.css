@@ -1,0 +1,64 @@
+/*
+ * Dreamcoder overrides for ML4W's swaync themes.
+ *
+ * Imported after the theme by ~/.config/swaync/style.css (scripts/apply-ml4w-hooks.sh),
+ * so each rule here wins over the theme rule with the same selector. Only named
+ * colours from colors.css (written by the theme sync for the active mode) are used,
+ * which keeps notifications and the control centre on Dreamcoder Dark and Light
+ * instead of the theme's hardcoded black, white and accent glow.
+ */
+
+/* Floating notifications */
+.floating-notifications.background .notification-row .notification-background .notification,
+.floating-notifications.background .notification-row .notification-background .notification.critical {
+  background: @surface_container;
+  border: 1px solid @outline_variant;
+  box-shadow: 0 1px 6px 1px alpha(@shadow, 0.4);
+}
+
+.floating-notifications.background .notification-row .notification-background .notification.critical {
+  border-color: @error;
+}
+
+.floating-notifications.background .notification-row .notification-background .close-button {
+  background-color: @surface_container_high;
+  color: @on_surface;
+}
+
+/* Control centre */
+.control-center {
+  background: @surface;
+  border: 1px solid @outline_variant;
+}
+
+.notification {
+  background: @surface_container;
+  border: 1px solid @outline_variant;
+  box-shadow: none;
+}
+
+.notification .summary,
+.notification .time {
+  color: @on_surface;
+}
+
+.notification .body {
+  color: @on_surface_variant;
+}
+
+.widget-buttons-grid button {
+  color: @on_surface;
+}
+
+/* Music player: the theme draws black text on a dark plate. */
+.widget-mpris,
+.widget-mpris button,
+.widget-mpris-player {
+  color: @on_surface;
+}
+
+.widget-mpris-title,
+.widget-mpris-subtitle {
+  color: @on_surface;
+  background-color: alpha(@surface, 0.7);
+}

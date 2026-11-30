@@ -58,6 +58,9 @@ MATUGEN_CONFIG="${MATUGEN_CONFIG:-${HOME}/.config/matugen/config.toml}"
 MATUGEN_OFF_PREFIX='#dreamcoder-off# '
 ML4W_QS_WORKSPACES="${ML4W_QS_WORKSPACES:-${HOME}/.config/quickshell/StatusbarApp/WorkspacesModule.qml}"
 ML4W_QS_OVERVIEW="${ML4W_QS_OVERVIEW:-${HOME}/.local/share/quickshell-overview/modules/overview/OverviewWidget.qml}"
+SWAYNC_DIR="${SWAYNC_DIR:-${HOME}/.config/swaync}"
+# Assets ship next to this script, whatever DREAMCODER_DOTS_DIR points at.
+HOOKS_REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 # Matugen templates whose output is a file Dreamcoder owns. swaync/colors.css is a symlink
 # to waybar/colors.css, so its template lands on the same file. The colorsjson/ml4w_*
 # templates are the Quickshell colour copies the theme sync writes (sync_ml4w_colors);
@@ -307,6 +310,38 @@ hook_qs_overview() {
     'Quickshell overview workspace numbers raised to 60% opacity'
 }
 
+# ML4W's swaync themes hardcode black/white text and plates and the accent glow,
+# so notifications ignore the mode. dreamcoder.css (named colours only) is
+# installed next to style.css and imported after the theme, so its rules win.
+# ML4W rewrites style.css when the swaync theme changes; re-run this script then.
+hook_swaync_overrides() {
+  local style="${SWAYNC_DIR}/style.css" import='@import "dreamcoder.css";'
+  if [[ ! -d "${SWAYNC_DIR}" ]]; then
+    printf '✓ swaync config absent, skipped\n'
+    return 0
+  fi
+  local asset="${HOOKS_REPO_DIR}/ml4w_assets/swaync/dreamcoder.css"
+  if ! cmp -s "${asset}" "${SWAYNC_DIR}/dreamcoder.css"; then
+    cp "${asset}" "${SWAYNC_DIR}/dreamcoder.css"
+    printf '✓ swaync Dreamcoder overrides installed: %s\n' "${SWAYNC_DIR}/dreamcoder.css"
+  fi
+  if [[ ! -f "${style}" ]]; then
+    printf '✓ swaync style.css absent (default theme), overrides not imported\n'
+    return 0
+  fi
+  if grep -qxF "${import}" "${style}"; then
+    printf '✓ swaync overrides already imported\n'
+    return 0
+  fi
+  # An @import after a rule is invalid CSS: only append to an imports-only file.
+  if grep -vqE '^[[:space:]]*(@import[[:space:]].*;)?[[:space:]]*$' "${style}"; then
+    printf '⚠ swaync style.css has rules, overrides not imported: %s\n' "${style}" >&2
+    return 0
+  fi
+  printf '%s\n' "${import}" >>"${style}"
+  printf '✓ swaync overrides imported after the theme: %s\n' "${style}"
+}
+
 hook_waypaper() {
   if [[ ! -f "${WAYPAPER_CONFIG}" ]]; then
     printf '✓ waypaper config absent (not used by ML4W 2.17), skipped\n'
@@ -335,6 +370,7 @@ hook_matugen_config
 hook_waypaper
 hook_qs_workspaces
 hook_qs_overview
+hook_swaync_overrides
 
 "${DREAMCODER_DOTS_DIR}/scripts/theme-auto.sh"
 printf '✓ Dreamcoder ML4W hooks applied\n'
