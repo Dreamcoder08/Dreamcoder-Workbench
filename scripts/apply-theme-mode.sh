@@ -220,7 +220,7 @@ if [[ -L "${DUNST_CONF}" ]]; then
   target=$(readlink "${DUNST_CONF}")
   case "${target}" in
   *dunst-dreamcoder-dark.conf | *dunst-dreamcoder-light.conf)
-    ln -sf "${DOTS_DIR}/DreamcoderThemes/dreamcoder/dunst-dreamcoder.conf" "${DUNST_CONF}"
+    ln -sf "${DOTS_DIR}/DreamcoderThemes/dunst-dreamcoder.conf" "${DUNST_CONF}"
     ;;
   esac
 fi
@@ -230,11 +230,10 @@ if [[ -f "${WARP_VARIANT}" && -d "$(dirname "${WARP_THEME}")" ]]; then
   ln -sf "${WARP_VARIANT}" "${WARP_THEME}"
 fi
 
-# Btop: flip theme symlink to variant-specific artifact
+# Btop: the sync writes themes/dreamcoder.theme with the active mode
+# (sync_btop_live_theme); the per-mode copies it used to point at were never
+# regenerated.
 BTOP_THEME="${CONFIG_HOME}/btop/themes/dreamcoder.theme"
-if [[ -L "${BTOP_THEME}" ]]; then
-  ln -sf "dreamcoder-${MODE}.theme" "${BTOP_THEME}"
-fi
 # btop.conf is ML4W-owned and upgrades reset color_theme (to "matugen"), so
 # re-select the Dreamcoder theme on every apply; a no-op when already set.
 BTOP_CONF="${CONFIG_HOME}/btop/btop.conf"

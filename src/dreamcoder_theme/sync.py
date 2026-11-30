@@ -357,6 +357,18 @@ def sync_ml4w_color_roles(target: Path | None, active: dict[str, str]) -> bool:
     return any(changed)
 
 
+def sync_btop_live_theme(target: Path | None, active: dict[str, str]) -> bool:
+    """Write btop's live dreamcoder.theme with the active mode.
+
+    Replaces a legacy symlink to per-mode copies in ~/.config/btop/themes
+    instead of writing through it: those copies were never regenerated.
+    Only where ~/.config/btop/themes exists.
+    """
+    if target is None or not target.parent.is_dir():
+        return False
+    return write_if_changed(target, btop_content(active), replace_symlink=True)
+
+
 def sync_hyprtoolkit(target: Path | None, active: dict[str, str]) -> bool:
     """Write Hyprland's dialog colours (hyprtoolkit.conf) from the active palette.
 
@@ -569,6 +581,7 @@ def sync_active_targets(
             paths.ml4w_quickshell_opacity, active
         ),
         "ml4w_color_roles": sync_ml4w_color_roles(paths.ml4w_color_roles, active),
+        "btop_live_theme": sync_btop_live_theme(paths.btop_live_theme, active),
         "hyprtoolkit": sync_hyprtoolkit(paths.hyprtoolkit, active),
         "zen_theme": sync_zen_theme(paths.zen_profiles or (), variants["dark"], variants["light"]),
         "obsidian_snippet": sync_obsidian_snippet(

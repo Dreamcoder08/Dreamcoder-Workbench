@@ -84,8 +84,7 @@ def _check_ml4w_hooks(ch: Path) -> list[HealthCheck]:
             status="ok" if btop_ok else "warn",
             detail=str(btop_theme) if btop_theme.exists() else "missing",
             repair=(
-                "cp DreamcoderThemes/dreamcoder/btop-dreamcoder.theme"
-                " ~/.config/btop/themes/dreamcoder.theme"
+                "cp DreamcoderThemes/btop-dreamcoder.theme ~/.config/btop/themes/dreamcoder.theme"
             ),
         )
     )
