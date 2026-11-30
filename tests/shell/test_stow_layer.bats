@@ -72,14 +72,17 @@ resolved() { (cd -P "$1" 2>/dev/null && pwd) || readlink -f "$1"; }
 
 @test "an absolute link into the repo is replaced by stow's own link" {
     command -v stow >/dev/null || skip "stow not installed"
-    ln -s "${REPO_DIR}/DreamcoderShell/.config/starship.toml" "${HOME}/.config/starship.toml"
+    # A tracked file: starship.toml is a generated, git-ignored mirror that a
+    # fresh checkout (CI) does not have, so stow would have nothing to place.
+    local file=".config/starship-dark.toml"
+    ln -s "${REPO_DIR}/DreamcoderShell/${file}" "${HOME}/${file}"
 
     run dreamcoder_stow_modules "${CONFLICT_DIR}"
     [ "$status" -eq 0 ]
 
-    [ "$(readlink -f "${HOME}/.config/starship.toml")" = "${REPO_DIR}/DreamcoderShell/.config/starship.toml" ]
-    [[ "$(readlink "${HOME}/.config/starship.toml")" != /* ]]
-    [ -L "${CONFLICT_DIR}/.config/starship.toml" ]
+    [ "$(readlink -f "${HOME}/${file}")" = "$(readlink -f "${REPO_DIR}/DreamcoderShell/${file}")" ]
+    [[ "$(readlink "${HOME}/${file}")" != /* ]]
+    [ -L "${CONFLICT_DIR}/${file}" ]
 }
 
 @test "restowing an already linked HOME is a no-op" {

@@ -64,13 +64,17 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y jq bats lua5.4
-          # The public keybinding capture fixture requires the Lua interpreter.
+          sudo apt-get install -y jq bats lua5.4 fish stow
+          # The public keybinding capture fixture requires the Lua interpreter;
+          # fish and stow let tests/shell run its fish and stow cases instead of skipping.
 
       # Run the whole directory, not an enumerated file list: naming each
       # file means a new test file silently never executes in CI.
       - name: Run ML4W bats suite
         run: bats tests/ml4w/
+
+      - name: Run shell bats suite
+        run: bats tests/shell/
 
   full-dry-run:
     name: Full dry-run
