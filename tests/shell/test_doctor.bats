@@ -148,7 +148,9 @@ healthy_sandbox() {  # healthy_sandbox <structured fail count>
     : >"${TEST_DIR}/src/dreamcoder_theme/__init__.py"
     printf 'print(%s)\n' "'summary: {\"fail\": $1, \"ok\": 3, \"skip\": 0, \"warn\": 1}'" \
         >"${TEST_DIR}/src/dreamcoder_theme/control.py"
-    printf '#!/usr/bin/env bash\nexit 0\n' >"${TEST_DIR}/scripts/verify-theme-health.py"
+    # A comment-only health script passes whether python3 or bash runs it
+    # (CI's python3 has jsonschema, so the doctor really executes it there).
+    printf '# healthy\n' >"${TEST_DIR}/scripts/verify-theme-health.py"
 }
 
 run_healthy_doctor() {
