@@ -67,7 +67,7 @@ fake_qs() {
     chmod +x "${TEST_HOME}/bin/qs"
 }
 
-@test "reload_quickshell_theme reloads the shell and the settings app colours" {
+@test "reload_quickshell_theme reloads the shell, settings app and overview colours" {
     fake_qs
     run timeout 10 bash -c '
         export HOME="'"${TEST_HOME}"'" PATH="'"${TEST_HOME}"'/bin:${PATH}"
@@ -77,7 +77,8 @@ fake_qs() {
     [ "$status" -eq 0 ]
     [ "$(cat "${TEST_HOME}/qs.calls")" = "$(printf '%s\n' \
         'ipc call theme-manager reload' \
-        "-p ${TEST_HOME}/.local/share/ml4w-dotfiles-settings/quickshell ipc call theme-manager reload")" ]
+        "-p ${TEST_HOME}/.local/share/ml4w-dotfiles-settings/quickshell ipc call theme-manager reload" \
+        "-p ${TEST_HOME}/.local/share/quickshell-overview ipc call overview reload")" ]
 }
 
 @test "reload_quickshell_theme is a no-op outside a GUI session" {

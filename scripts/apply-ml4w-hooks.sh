@@ -57,10 +57,14 @@ LISTENER_END_MARK='# <<< Dreamcoder listener hook <<<'
 MATUGEN_CONFIG="${MATUGEN_CONFIG:-${HOME}/.config/matugen/config.toml}"
 MATUGEN_OFF_PREFIX='#dreamcoder-off# '
 ML4W_QS_WORKSPACES="${ML4W_QS_WORKSPACES:-${HOME}/.config/quickshell/StatusbarApp/WorkspacesModule.qml}"
+ML4W_QS_OVERVIEW="${ML4W_QS_OVERVIEW:-${HOME}/.local/share/quickshell-overview/modules/overview/OverviewWidget.qml}"
 # Matugen templates whose output is a file Dreamcoder owns. swaync/colors.css is a symlink
 # to waybar/colors.css, so its template lands on the same file. The colorsjson/ml4w_*
-# templates are the Quickshell colour copies the theme sync writes (sync_ml4w_colors).
-DREAMCODER_MATUGEN_TEMPLATES="hyprland hyprland-lua waybar rofi swaync colorsjson ml4w_dotfiles_settings ml4w_dock ml4w_powermenu"
+# templates are the Quickshell colour copies the theme sync writes (sync_ml4w_colors);
+# primary/secondary/on_surface/on_primary are the single-colour files the app switcher
+# reads (sync_ml4w_color_roles); quickshell_overview is the overview's palette
+# (sync_quickshell_overview_colors).
+DREAMCODER_MATUGEN_TEMPLATES="hyprland hyprland-lua waybar rofi swaync colorsjson ml4w_dotfiles_settings ml4w_dock ml4w_powermenu primary secondary on_surface on_primary quickshell_overview"
 
 # Print the runner without any Dreamcoder block (marked or legacy) and without
 # trailing blank lines, so re-appending always yields the same bytes.
@@ -250,23 +254,23 @@ hook_matugen_config() {
   printf '✓ Matugen templates for Dreamcoder-owned files disabled: %s\n' "${MATUGEN_CONFIG}"
 }
 
-# ML4W dims empty workspaces to 45% opacity: their numbers then sit at 2.9:1 on
-# Dreamcoder Light, below WCAG AA (4.5:1). 70% clears AA in both modes (6.2:1
-# Light, 8.1:1 Dark) and still reads dimmer than the occupied workspaces. The
-# module ships with ML4W, so upgrades restore 45%; re-run this script then.
-hook_qs_workspaces() {
-  local upstream='containsMouse) ? 1 : 0.45'
-  local dreamcoder='containsMouse) ? 1 : 0.7 // Dreamcoder: WCAG AA, see apply-ml4w-hooks.sh'
-  if [[ ! -f "${ML4W_QS_WORKSPACES}" ]]; then
-    printf '✓ Quickshell workspaces module absent, skipped\n'
+# Replace one upstream opacity expression, at the end of its line, with the
+# Dreamcoder value. Idempotent; an unknown file shape is left untouched with a
+# warning, a missing file is skipped. Writes through the path so an ML4W profile
+# symlink stays a symlink.
+#   raise_qml_opacity <file> <label> <upstream> <dreamcoder> <done message>
+raise_qml_opacity() {
+  local file="${1}" label="${2}" upstream="${3}" dreamcoder="${4}" done_message="${5}"
+  if [[ ! -f "${file}" ]]; then
+    printf '✓ Quickshell %s module absent, skipped\n' "${label}"
     return 0
   fi
-  if grep -qF "${dreamcoder}" "${ML4W_QS_WORKSPACES}"; then
-    printf '✓ Quickshell empty workspace opacity already current\n'
+  if grep -qF "${dreamcoder}" "${file}"; then
+    printf '✓ Quickshell %s already current\n' "${label}"
     return 0
   fi
-  if ! grep -qF "${upstream}" "${ML4W_QS_WORKSPACES}"; then
-    printf '⚠ Quickshell empty workspace opacity not found, left untouched: %s\n' "${ML4W_QS_WORKSPACES}" >&2
+  if ! grep -qF "${upstream}" "${file}"; then
+    printf '⚠ Quickshell %s not found, left untouched: %s\n' "${label}" "${file}" >&2
     return 0
   fi
   local updated
@@ -276,10 +280,31 @@ hook_qs_workspaces() {
       $0 = substr($0, 1, i - 1) ENVIRON["DREAMCODER"]
     }
     { print }
-  ' "${ML4W_QS_WORKSPACES}")"
-  # Write through the path so the ML4W profile symlink stays a symlink.
-  printf '%s\n' "${updated}" >"${ML4W_QS_WORKSPACES}"
-  printf '✓ Quickshell empty workspaces raised to 70%% opacity: %s\n' "${ML4W_QS_WORKSPACES}"
+  ' "${file}")"
+  printf '%s\n' "${updated}" >"${file}"
+  printf '✓ %s: %s\n' "${done_message}" "${file}"
+}
+
+# ML4W dims empty workspaces to 45% opacity: their numbers then sit at 2.9:1 on
+# Dreamcoder Light, below WCAG AA (4.5:1). 70% clears AA in both modes (6.2:1
+# Light, 8.1:1 Dark) and still reads dimmer than the occupied workspaces. The
+# module ships with ML4W, so upgrades restore 45%; re-run this script then.
+hook_qs_workspaces() {
+  raise_qml_opacity "${ML4W_QS_WORKSPACES}" "empty workspace opacity" \
+    'containsMouse) ? 1 : 0.45' \
+    'containsMouse) ? 1 : 0.7 // Dreamcoder: WCAG AA, see apply-ml4w-hooks.sh' \
+    'Quickshell empty workspaces raised to 70% opacity'
+}
+
+# The overview (SUPER+Tab) draws each empty workspace's number at 20% of
+# colOnLayer1: 1.5:1 on Dreamcoder. 60% clears the 3:1 large-text minimum in
+# both modes (4.7:1 Dark, 3.8:1 Light) and still reads as a watermark behind
+# window previews. quickshell-overview updates restore 20%; re-run this script.
+hook_qs_overview() {
+  raise_qml_opacity "${ML4W_QS_OVERVIEW}" "overview workspace numbers" \
+    'transparentize(Appearance.colors.colOnLayer1, 0.8)' \
+    'transparentize(Appearance.colors.colOnLayer1, 0.4) // Dreamcoder: WCAG 3:1, see apply-ml4w-hooks.sh' \
+    'Quickshell overview workspace numbers raised to 60% opacity'
 }
 
 hook_waypaper() {
@@ -309,6 +334,7 @@ hook_gtk_listener
 hook_matugen_config
 hook_waypaper
 hook_qs_workspaces
+hook_qs_overview
 
 "${DREAMCODER_DOTS_DIR}/scripts/theme-auto.sh"
 printf '✓ Dreamcoder ML4W hooks applied\n'

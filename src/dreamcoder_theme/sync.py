@@ -46,6 +46,7 @@ from .renderers import (
     kitty_ui_content,
     lazygit_content,
     ls_colors_content,
+    ml4w_color_roles_content,
     ml4w_colors_json_content,
     ml4w_quickshell_opacity_content,
     nvim_content,
@@ -54,6 +55,7 @@ from .renderers import (
     opencode_content,
     pi_theme_content,
     qt6ct_content,
+    quickshell_overview_colors_content,
     readme_content,
     rofi_content,
     rofi_matugen_content,
@@ -287,6 +289,35 @@ def sync_ml4w_quickshell_opacity(target: Path | None, active: dict[str, str]) ->
     return write_if_changed(target, ml4w_quickshell_opacity_content(active), replace_symlink=True)
 
 
+def sync_ml4w_color_roles(target: Path | None, active: dict[str, str]) -> bool:
+    """Write ML4W's single-colour files (primary, secondary, ...) from the palette.
+
+    The app switcher (ALT+Tab) reads its accent from `primary`. Only where
+    ~/.config/ml4w/colors exists; matugen's templates for these files are
+    disabled by apply-ml4w-hooks.sh.
+    """
+    if target is None or not target.is_dir():
+        return False
+    changed = [
+        write_if_changed(target / name, content, replace_symlink=True)
+        for name, content in ml4w_color_roles_content(active).items()
+    ]
+    return any(changed)
+
+
+def sync_quickshell_overview_colors(target: Path | None, active: dict[str, str]) -> bool:
+    """Write quickshell-overview's palette (SUPER+Tab) with the active Dreamcoder roles.
+
+    Only where the overview is installed; its matugen template is disabled by
+    apply-ml4w-hooks.sh.
+    """
+    if target is None or not target.parent.is_dir():
+        return False
+    return write_if_changed(
+        target, quickshell_overview_colors_content(active), replace_symlink=True
+    )
+
+
 def sync_ml4w_colors(targets: tuple[Path, ...], active: dict[str, str]) -> dict[str, bool]:
     """Write ML4W's Quickshell colors.json copies with the active Dreamcoder palette.
 
@@ -389,6 +420,10 @@ def sync_active_targets(
         "ml4w_colors": any(sync_ml4w_colors(paths.ml4w_colors or (), active).values()),
         "ml4w_quickshell_opacity": sync_ml4w_quickshell_opacity(
             paths.ml4w_quickshell_opacity, active
+        ),
+        "ml4w_color_roles": sync_ml4w_color_roles(paths.ml4w_color_roles, active),
+        "quickshell_overview_colors": sync_quickshell_overview_colors(
+            paths.quickshell_overview_colors, active
         ),
     }
 

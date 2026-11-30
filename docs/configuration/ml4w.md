@@ -119,6 +119,7 @@ Legibility is held at WCAG AA over any wallpaper, measured on the rendered bar:
 |---|---|---|---|---|
 | Fill opacity (`~/.config/ml4w/settings/quickshell-opacity`) | 50% | `panel_rgba` alpha: 96% / 92% | accent ≥ 6.09:1 | accent ≥ 9.9:1 |
 | Empty workspace numbers (`WorkspacesModule.qml`) | 45% | 70% | 2.87 → 6.2:1 | 3.77 → 8.1:1 |
+| Overview empty workspace numbers (`OverviewWidget.qml`) | 20% | 60% | 1.46 → 3.8:1 | 1.51 → 4.7:1 |
 
 At 50% the accent falls to 1.7:1 (Light) and 2.0:1 (Dark) over a black or
 white wallpaper. The sync writes the opacity from the panel token on every
@@ -135,6 +136,21 @@ as nm-applet's wifi drop to 1.38:1 on the Dark bar. `custom.lua` exports
 `QS_ICON_THEME=breeze-dark`: light glyphs reach 20.5:1 on the Dark bar and
 7.0:1 on the accent chip that the tray draws behind icons in Light. It takes
 effect on the next login. To apply it now, restart `qs` from that environment.
+
+The app switcher (ALT+Tab) and the overview (SUPER+Tab) are separate Quickshell
+configs with their own colour sources, both written by matugen from the
+wallpaper. The sync now owns them, and `apply-ml4w-hooks.sh` disables their
+matugen templates:
+
+| Surface | File | Sync target (override) |
+|---|---|---|
+| App switcher accent | `~/.config/ml4w/colors/{primary,secondary,onsurface,onprimary}` | `ml4w_color_roles` (`DREAMCODER_ML4W_COLOR_ROLES`, a directory) |
+| Overview palette | `~/.local/share/quickshell-overview/common/Appearance.colors.qml` | `quickshell_overview_colors` (`DREAMCODER_QS_OVERVIEW_COLORS`) |
+
+The overview numbers are large text, so the target is 3:1, not 4.5:1. They stay
+a watermark behind window previews. The hook rewrites `OverviewWidget.qml`
+(override with `ML4W_QS_OVERVIEW`), and an overview update restores 20%, so
+re-run `apply-ml4w-hooks.sh` after updating.
 
 `tests/ml4w/keybindings_variant.bats` fails on any new collision between the
 variant and the profile; there are no exceptions. The profile owns
