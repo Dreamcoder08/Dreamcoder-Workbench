@@ -58,6 +58,13 @@ setup() {
     # And the live quickshell-overview widget.
     export ML4W_QS_OVERVIEW="${TEST_DIR}/OverviewWidget.qml"
     cp "${OVERVIEW_FIXTURE}" "${ML4W_QS_OVERVIEW}"
+    # And the live swaync config.
+    export SWAYNC_DIR="${TEST_DIR}/swaync"
+    mkdir -p "${SWAYNC_DIR}"
+    printf '@import "themes/glass/style.css";\n' >"${SWAYNC_DIR}/style.css"
+    # And the live ALT+Tab app switcher.
+    export ML4W_APP_SWITCHER="${TEST_DIR}/AppSwitcher.qml"
+    cp "${BATS_TEST_DIRNAME}/../fixtures/ml4w/AppSwitcher-8aca395.qml" "${ML4W_APP_SWITCHER}"
 }
 
 teardown() {
@@ -597,4 +604,46 @@ run_hooks_with_path() {
     run run_hooks
     [ "$status" -eq 0 ]
     [ ! -e "${ML4W_QS_OVERVIEW}" ]
+}
+
+# ── swaync: Dreamcoder overrides after the ML4W theme ───────────────────────
+
+@test "swaync: overrides are installed and imported after the theme" {
+    run run_hooks
+    [ "$status" -eq 0 ]
+    cmp -s "${DREAMCODER_DOTS_DIR}/ml4w_assets/swaync/dreamcoder.css" "${SWAYNC_DIR}/dreamcoder.css"
+    [ "$(cat "${SWAYNC_DIR}/style.css")" = "$(printf '%s\n' \
+        '@import "themes/glass/style.css";' '@import "dreamcoder.css";')" ]
+}
+
+@test "swaync: re-running leaves style.css byte-identical" {
+    run_hooks >/dev/null
+    cp "${SWAYNC_DIR}/style.css" "${TEST_DIR}/first.css"
+    run run_hooks
+    [ "$status" -eq 0 ]
+    cmp -s "${TEST_DIR}/first.css" "${SWAYNC_DIR}/style.css"
+    [[ "$output" == *"swaync overrides already imported"* ]]
+}
+
+@test "swaync: a style.css with rules is left untouched with a warning" {
+    printf '@import "themes/glass/style.css";\nwindow { color: red; }\n' >"${SWAYNC_DIR}/style.css"
+    cp "${SWAYNC_DIR}/style.css" "${TEST_DIR}/before.css"
+    run run_hooks
+    [ "$status" -eq 0 ]
+    cmp -s "${TEST_DIR}/before.css" "${SWAYNC_DIR}/style.css"
+    [[ "$output" == *"swaync style.css has rules"* ]]
+}
+
+@test "swaync: a missing swaync config is skipped without failing" {
+    rm -rf "${SWAYNC_DIR}"
+    run run_hooks
+    [ "$status" -eq 0 ]
+    [ ! -e "${SWAYNC_DIR}" ]
+}
+
+@test "app switcher: the hooks route its colours through the active mode" {
+    run run_hooks
+    [ "$status" -eq 0 ]
+    grep -q 'Dreamcoder: mode colours' "${ML4W_APP_SWITCHER}"
+    ! grep -q 'Qt.rgba(1.0, 1.0, 1.0' "${ML4W_APP_SWITCHER}"
 }

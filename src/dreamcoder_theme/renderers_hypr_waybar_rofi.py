@@ -274,6 +274,10 @@ def waybar_matugen_content(c: dict[str, str]) -> str:
     ]
     for key in sorted(m.keys()):
         lines.append(f"@define-color {key} {_raw_hex(key)};")
+    lines.append("")
+    lines.append("/* Names ML4W's swaync themes use but Matugen never defines. */")
+    for key, token in SWAYNC_THEME_ALIASES:
+        lines.append(f"@define-color {key} {c[token]};")
     return "\n".join(lines) + "\n"
 
 
@@ -303,6 +307,23 @@ def hyprtoolkit_content(c: dict[str, str]) -> str:
         "font_family = Ubuntu Sans",
     ]
     return "\n".join(lines) + "\n"
+
+
+# Colour names ML4W's swaync themes (glass, modern) reference without Matugen
+# defining them; GTK drops every declaration that uses an undefined name.
+SWAYNC_THEME_ALIASES = (
+    ("activebutton", "accent"),
+    ("activecolor", "accent"),
+    ("base", "bg"),
+    ("bordercolor", "border_ui"),
+    ("buttoncolor", "surface1"),
+    ("crust", "surface1"),
+    ("hover", "hover"),
+    ("hoverbutton", "hover"),
+    ("hovercolor", "hover"),
+    ("surface_custom", "surface1"),
+    ("text", "text"),
+)
 
 
 def ml4w_colors_json_content(c: dict[str, str]) -> str:
