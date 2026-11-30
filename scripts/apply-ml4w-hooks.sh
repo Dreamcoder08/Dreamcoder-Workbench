@@ -68,8 +68,10 @@ HOOKS_REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 # primary/secondary/on_surface/on_primary are the single-colour files the app switcher
 # reads (sync_ml4w_color_roles); quickshell_overview is the overview's palette
 # (sync_quickshell_overview_colors); hyprtoolkit is Hyprland's dialog palette
-# (sync_hyprtoolkit).
-DREAMCODER_MATUGEN_TEMPLATES="hyprland hyprland-lua waybar rofi swaync colorsjson ml4w_dotfiles_settings ml4w_dock ml4w_powermenu primary secondary on_surface on_primary quickshell_overview hyprtoolkit"
+# (sync_hyprtoolkit). kitty, btop, pywalfox, sequences and ohmyposh write outputs
+# nothing reads (Dreamcoder themes kitty and btop; Zen has no pywalfox; starship
+# replaced oh-my-posh), and the kitty/ohmyposh post hooks still had side effects.
+DREAMCODER_MATUGEN_TEMPLATES="hyprland hyprland-lua waybar rofi swaync colorsjson ml4w_dotfiles_settings ml4w_dock ml4w_powermenu primary secondary on_surface on_primary quickshell_overview hyprtoolkit kitty btop pywalfox sequences ohmyposh"
 
 # Print the runner without any Dreamcoder block (marked or legacy) and without
 # trailing blank lines, so re-appending always yields the same bytes.
