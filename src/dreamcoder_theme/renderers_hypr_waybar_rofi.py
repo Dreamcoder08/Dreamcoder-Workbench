@@ -277,6 +277,34 @@ def waybar_matugen_content(c: dict[str, str]) -> str:
     return "\n".join(lines) + "\n"
 
 
+# hyprtoolkit.conf keys and the Material role each carries (same as ML4W's
+# matugen template), in template order.
+HYPRTOOLKIT_ROLES = (
+    ("background", "surface_dim"),
+    ("base", "surface_container"),
+    ("text", "on_surface"),
+    ("alternate_base", "surface_container_high"),
+    ("bright_text", "inverse_on_surface"),
+    ("link_text", "tertiary"),
+    ("accent", "primary"),
+    ("accent_secondary", "secondary"),
+)
+
+
+def hyprtoolkit_content(c: dict[str, str]) -> str:
+    """Generate ~/.config/hypr/hyprtoolkit.conf (Hyprland's own dialogs)."""
+    material = _material_hex(c)
+    lines = [f"{key} = 0xff{material[role].lstrip('#')}" for key, role in HYPRTOOLKIT_ROLES]
+    lines += [
+        "",
+        "# Static: libadwaita's corner-radius convention (12px cards, 9px controls).",
+        "rounding_large = 12",
+        "rounding_small = 9",
+        "font_family = Ubuntu Sans",
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def ml4w_colors_json_content(c: dict[str, str]) -> str:
     """Generate ML4W's Quickshell colors.json (status bar, sidebar, dock, power menu).
 
