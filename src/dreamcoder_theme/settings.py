@@ -71,6 +71,8 @@ class ThemePaths:
     quickshell_overview_colors: Path | None = None
     # Hyprland colours that custom.lua loads last (overrides colors.lua).
     hypr_dreamcoder_colors: Path | None = None
+    # Hyprland's own dialogs (hyprland-guiutils).
+    hyprtoolkit: Path | None = None
     gtk3_canonical: Path | None = None
     gtk3_state: Path | None = None
     gtk4_config: Path | None = None
@@ -215,6 +217,9 @@ def theme_paths() -> ThemePaths:
         ),
         ml4w_color_roles=Path(
             os.environ.get("DREAMCODER_ML4W_COLOR_ROLES", config_home / "ml4w/colors")
+        ),
+        hyprtoolkit=Path(
+            os.environ.get("DREAMCODER_HYPRTOOLKIT", config_home / "hypr/hyprtoolkit.conf")
         ),
         hypr_dreamcoder_colors=Path(
             os.environ.get("DREAMCODER_HYPR_DC_COLORS", config_home / "hypr/dreamcoder-colors.lua")
