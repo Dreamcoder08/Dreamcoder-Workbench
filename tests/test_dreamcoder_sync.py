@@ -821,3 +821,59 @@ def test_gtk_mode_flips_keep_exactly_one_managed_import(mock_paths, tmp_path):
         sync.sync_toolkit_targets(paths, dict(V[mode]), mode)
         assert paths.gtk3_config.read_text().count("dreamcoder managed") == 1
         assert len(_gtk_imports(paths.gtk3_config)) == 2
+
+
+# ── Qt Light overlay ───────────────────────────────────────────────────────
+# Same contract as GTK: Light owns colors/dreamcoder-light.conf with its own
+# ownership state; a switch releases the other mode before owning its own.
+
+
+def _qt_overlay_paths(mock_paths: Any, tmp_path: Path) -> Any:
+    return replace(
+        mock_paths,
+        **{
+            f"qt6ct_{kind}": tmp_path / name
+            for kind, name in (
+                ("config", "qt6ct.conf"),
+                ("canonical", "dreamcoder-dark.conf"),
+                ("state", "qt6ct-ownership.json"),
+                ("light_canonical", "dreamcoder-light.conf"),
+                ("light_state", "qt6ct-light-ownership.json"),
+            )
+        },
+    )
+
+
+def _qt_scheme(config: Path) -> str:
+    return next(
+        line.split("=", 1)[1].strip('"')
+        for line in config.read_text().splitlines()
+        if line.startswith("color_scheme_path=")
+    )
+
+
+QT_ORIGINAL = '[Appearance]\ncolor_scheme_path="/usr/share/qt6ct/colors/darker.conf"\ncustom_palette=false\nicon_theme=breeze-dark\n'
+
+
+def test_qt_light_owns_a_light_palette_after_dark(mock_paths, tmp_path):
+    paths = _qt_overlay_paths(mock_paths, tmp_path)
+    paths.qt6ct_config.write_text(QT_ORIGINAL)
+
+    sync.sync_toolkit_targets(paths, dict(V["dark"]), "dark")
+    sync.sync_toolkit_targets(paths, dict(V["light"]), "light")
+
+    assert _qt_scheme(paths.qt6ct_config) == str(paths.qt6ct_light_canonical)
+    assert paths.qt6ct_light_canonical.read_text() == sync.qt6ct_content(V["light"])
+    assert "custom_palette=true" in paths.qt6ct_config.read_text()
+    assert "icon_theme=breeze-dark" in paths.qt6ct_config.read_text()
+    assert not paths.qt6ct_state.exists()
+
+
+def test_qt_flips_end_on_dark_and_light_releases_back_to_the_original(mock_paths, tmp_path):
+    paths = _qt_overlay_paths(mock_paths, tmp_path)
+    paths.qt6ct_config.write_text(QT_ORIGINAL)
+    for mode in ("light", "dark", "light", "light", "dark"):
+        sync.sync_toolkit_targets(paths, dict(V[mode]), mode)
+        expected = paths.qt6ct_canonical if mode == "dark" else paths.qt6ct_light_canonical
+        assert _qt_scheme(paths.qt6ct_config) == str(expected)
+    assert not paths.qt6ct_light_state.exists()

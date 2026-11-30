@@ -79,13 +79,15 @@ class ThemePaths:
     qt6ct_config: Path | None = None
     qt6ct_canonical: Path | None = None
     qt6ct_state: Path | None = None
-    # GTK Light overlay: its own canonical asset and ownership state, so the
-    # Dark import (and its existing state) is never rebound. None keeps the
-    # legacy behaviour where Light only releases the Dark import.
+    # GTK/Qt Light overlay: its own canonical asset and ownership state, so the
+    # Dark selection (and its existing state) is never rebound. None keeps the
+    # legacy behaviour where Light only releases the Dark selection.
     gtk3_light_canonical: Path | None = None
     gtk3_light_state: Path | None = None
     gtk4_light_canonical: Path | None = None
     gtk4_light_state: Path | None = None
+    qt6ct_light_canonical: Path | None = None
+    qt6ct_light_state: Path | None = None
     gentle_shell_theme: Path | None = None
     gentle_shell_settings: Path | None = None
     herdr_repo_variants: Path = field(
@@ -308,9 +310,13 @@ def theme_paths() -> ThemePaths:
             f"{target}_light_{kind}": Path(
                 os.environ.get(f"DREAMCODER_{target.upper()}_LIGHT_{kind.upper()}", fallback)
             ).expanduser()
-            for target, directory in (("gtk3", "gtk-3.0"), ("gtk4", "gtk-4.0"))
+            for target, directory, asset_name in (
+                ("gtk3", "gtk-3.0", "dreamcoder-light.css"),
+                ("gtk4", "gtk-4.0", "dreamcoder-light.css"),
+                ("qt6ct", "qt6ct", "colors/dreamcoder-light.conf"),
+            )
             for kind, fallback in (
-                ("canonical", config_home / directory / "dreamcoder-light.css"),
+                ("canonical", config_home / directory / asset_name),
                 ("state", config_home / "dreamcoder" / f"{target}-light-ownership.json"),
             )
         },
