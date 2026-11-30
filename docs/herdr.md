@@ -249,9 +249,9 @@ predicting them. Shared helpers live in `scripts/herdr-lib.sh`;
 starts the agent with a bounded retry, so a busy pane never leaves a lost
 `lazygit` launch, an orphaned agent, or a spurious
 `agent_pane_busy`/startup-timeout failure. Covered by
-`shell-tests/test_herdr_workspace.bats`
-and `shell-tests/test_herdr_review.bats`, which drive a fake `herdr` CLI
-(including a retry scenario); run them with `bats shell-tests/test_herdr_*.bats`.
+`tests/shell/test_herdr_workspace.bats`
+and `tests/shell/test_herdr_review.bats`, which drive a fake `herdr` CLI
+(including a retry scenario); run them with `bats tests/shell/test_herdr_*.bats`.
 
 ## Herdr app cockpit
 

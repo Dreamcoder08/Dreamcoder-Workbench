@@ -20,8 +20,7 @@ We restructure the repository to follow a standard monorepo layout:
 src/                    # Python source packages
   dreamcoder_theme/     # Main theme engine package
 scripts/                # Shell scripts only
-tests/                  # Python tests
-shell-tests/            # bats tests for shell scripts
+tests/                  # Python tests; bats suites in tests/shell/ and tests/ml4w/
 docs/                   # Documentation
   adr/                  # Architecture Decision Records
   superpowers/          # Design docs and implementation plans

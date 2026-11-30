@@ -1,4 +1,7 @@
-setup() { load test_helper; }
+setup() {
+  PROJECT_ROOT="$(cd "${BATS_TEST_DIRNAME}/../.." && pwd)"
+  SCRIPTS_DIR="${PROJECT_ROOT}/scripts"
+}
 
 @test "herdr-workspace-dev.sh exists and is executable" {
   [ -x "$SCRIPTS_DIR/herdr-workspace-dev.sh" ]
@@ -19,7 +22,7 @@ setup() { load test_helper; }
 @test "herdr-workspace-dev.sh creates a workspace with pi, git, and shell tabs" {
   fake="$(mktemp -d)"
   counter="$(mktemp)"
-  cp "${PROJECT_ROOT}/shell-tests/fake_herdr.bash" "${fake}/herdr"
+  cp "${BATS_TEST_DIRNAME}/fake_herdr.bash" "${fake}/herdr"
   chmod +x "${fake}/herdr"
   run env FAKE_COUNTER="${counter}" PATH="${fake}:$(dirname "$(command -v jq)")" "$SCRIPTS_DIR/herdr-workspace-dev.sh" /tmp
   [ "$status" -eq 0 ]
@@ -34,7 +37,7 @@ setup() { load test_helper; }
   fake="$(mktemp -d)"
   counter="$(mktemp)"
   log="$(mktemp)"
-  cp "${PROJECT_ROOT}/shell-tests/fake_herdr.bash" "${fake}/herdr"
+  cp "${BATS_TEST_DIRNAME}/fake_herdr.bash" "${fake}/herdr"
   chmod +x "${fake}/herdr"
   run env FAKE_COUNTER="${counter}" FAKE_LOG="${log}" \
     PATH="${fake}:$(dirname "$(command -v jq)")" \

@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted, amended 2026-11-29 (see [Amendment](#amendment-2026-11-29)).
 
 ## Context
 
@@ -81,3 +81,30 @@ Negative:
 - **shunit2**: Rejected — less actively maintained, steeper assertion syntax
 - **zunit**: Rejected — zsh-specific, we target bash
 - **Manual testing only**: Rejected — too error-prone for critical scripts
+
+## Amendment (2026-11-29)
+
+The original layout drifted: new suites went to `tests/shell/` and
+`tests/ml4w/`, while `shell-tests/` stayed in place but no workflow ran it. CI
+ran only `tests/ml4w/` and one file of `tests/shell/`, so most shell tests never
+executed, and `shell-tests/test_repair.bats` ran `repair.sh` against the real
+`$HOME`.
+
+The decision is now:
+
+- **Test location**: `tests/shell/` for scripts and shell libraries, and
+  `tests/ml4w/` for the ML4W overlay. CI runs both directories whole
+  (`bats tests/shell/`, `bats tests/ml4w/`), never an enumerated file list.
+- **Isolation**: a test that executes a script points `HOME`, `XDG_CONFIG_HOME`
+  (the session may export it) and any path override at a `mktemp -d` sandbox.
+  A test must never be able to reach the developer's real configuration.
+- **Dependencies**: a case that needs an external tool calls
+  `skip "<tool> not installed"` when it is missing, and CI installs the tool so
+  the case really runs there.
+- `shell-tests/` is removed. Its unique Herdr cases moved to `tests/shell/`.
+  Its doctor and status cases were superseded by sandboxed suites. Its repair
+  and verify cases only re-checked file existence (already asserted by
+  `scripts/verify.sh`) or ran against the real `$HOME`, so they were dropped.
+
+The Compliance section above reads with `tests/shell/` in place of
+`shell-tests/`.
