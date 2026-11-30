@@ -220,7 +220,7 @@ if [[ -L "${DUNST_CONF}" ]]; then
   target=$(readlink "${DUNST_CONF}")
   case "${target}" in
   *dunst-dreamcoder-dark.conf | *dunst-dreamcoder-light.conf)
-    ln -sf "${DOTS_DIR}/DreamcoderThemes/dreamcoder/dunst-dreamcoder.conf" "${DUNST_CONF}"
+    ln -sf "${DOTS_DIR}/DreamcoderThemes/dunst-dreamcoder.conf" "${DUNST_CONF}"
     ;;
   esac
 fi

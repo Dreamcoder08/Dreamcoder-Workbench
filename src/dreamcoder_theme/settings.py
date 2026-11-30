@@ -73,6 +73,8 @@ class ThemePaths:
     hypr_dreamcoder_colors: Path | None = None
     # btop's live theme (btop.conf selects color_theme = "dreamcoder").
     btop_live_theme: Path | None = None
+    # Hyprland's own dialogs (hyprland-guiutils).
+    hyprtoolkit: Path | None = None
     gtk3_canonical: Path | None = None
     gtk3_state: Path | None = None
     gtk4_config: Path | None = None
@@ -224,6 +226,9 @@ def theme_paths() -> ThemePaths:
             os.environ.get(
                 "DREAMCODER_BTOP_LIVE_THEME", config_home / "btop/themes/dreamcoder.theme"
             )
+        ),
+        hyprtoolkit=Path(
+            os.environ.get("DREAMCODER_HYPRTOOLKIT", config_home / "hypr/hyprtoolkit.conf")
         ),
         hypr_dreamcoder_colors=Path(
             os.environ.get("DREAMCODER_HYPR_DC_COLORS", config_home / "hypr/dreamcoder-colors.lua")

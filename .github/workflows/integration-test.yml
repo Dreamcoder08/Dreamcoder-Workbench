@@ -84,7 +84,6 @@ jobs:
             "$PWD/DreamcoderThemes/dreamcoder/ls-colors-dreamcoder-light.sh" \
             "$PWD/DreamcoderThemes/dreamcoder/hypr-colors-dark.lua" \
             "$PWD/DreamcoderThemes/dreamcoder/hypr-colors-light.lua" \
-            "$PWD/DreamcoderThemes/dreamcoder/btop-dreamcoder.theme" \
             "$PWD/DreamcoderThemes/dreamcoder/btop-dreamcoder-dark.theme" \
             "$PWD/DreamcoderThemes/dreamcoder/btop-dreamcoder-light.theme"; do
             if [ -f "$f" ]; then

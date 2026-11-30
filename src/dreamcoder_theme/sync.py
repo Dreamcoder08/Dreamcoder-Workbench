@@ -42,6 +42,7 @@ from .renderers import (
     hypr_colors_conf_content,
     hypr_colors_lua_content,
     hypr_content,
+    hyprtoolkit_content,
     kitty_content,
     kitty_ui_content,
     lazygit_content,
@@ -365,6 +366,17 @@ def sync_btop_live_theme(target: Path | None, active: dict[str, str]) -> bool:
     return write_if_changed(target, btop_content(active), replace_symlink=True)
 
 
+def sync_hyprtoolkit(target: Path | None, active: dict[str, str]) -> bool:
+    """Write Hyprland's dialog colours (hyprtoolkit.conf) from the active palette.
+
+    Only where ~/.config/hypr exists; its matugen template is disabled by
+    apply-ml4w-hooks.sh.
+    """
+    if target is None or not target.parent.is_dir():
+        return False
+    return write_if_changed(target, hyprtoolkit_content(active), replace_symlink=True)
+
+
 def sync_hypr_dreamcoder_colors(target: Path | None, active: dict[str, str]) -> bool:
     """Write the Hyprland colours custom.lua loads last with the active mode.
 
@@ -495,6 +507,7 @@ def sync_active_targets(
         ),
         "ml4w_color_roles": sync_ml4w_color_roles(paths.ml4w_color_roles, active),
         "btop_live_theme": sync_btop_live_theme(paths.btop_live_theme, active),
+        "hyprtoolkit": sync_hyprtoolkit(paths.hyprtoolkit, active),
         "hypr_dreamcoder_colors": sync_hypr_dreamcoder_colors(paths.hypr_dreamcoder_colors, active),
         "quickshell_overview_colors": sync_quickshell_overview_colors(
             paths.quickshell_overview_colors, active

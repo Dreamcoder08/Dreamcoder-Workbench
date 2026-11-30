@@ -376,7 +376,7 @@ PY
     before="$(template_ids "${MATUGEN_FIXTURE}")"
     after="$(template_ids "${MATUGEN_CONFIG}")"
     for owned in hyprland hyprland-lua waybar rofi swaync colorsjson ml4w_dotfiles_settings ml4w_dock ml4w_powermenu \
-        primary secondary on_surface on_primary quickshell_overview; do
+        primary secondary on_surface on_primary quickshell_overview hyprtoolkit; do
         [[ " ${before} " == *" ${owned} "* ]]
         [[ " ${after} " != *" ${owned} "* ]]
     done
