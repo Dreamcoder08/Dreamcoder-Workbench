@@ -71,6 +71,8 @@ class ThemePaths:
     quickshell_overview_colors: Path | None = None
     # Hyprland colours that custom.lua loads last (overrides colors.lua).
     hypr_dreamcoder_colors: Path | None = None
+    # btop's live theme (btop.conf selects color_theme = "dreamcoder").
+    btop_live_theme: Path | None = None
     # Hyprland's own dialogs (hyprland-guiutils).
     hyprtoolkit: Path | None = None
     gtk3_canonical: Path | None = None
@@ -219,6 +221,11 @@ def theme_paths() -> ThemePaths:
         ),
         ml4w_color_roles=Path(
             os.environ.get("DREAMCODER_ML4W_COLOR_ROLES", config_home / "ml4w/colors")
+        ),
+        btop_live_theme=Path(
+            os.environ.get(
+                "DREAMCODER_BTOP_LIVE_THEME", config_home / "btop/themes/dreamcoder.theme"
+            )
         ),
         hyprtoolkit=Path(
             os.environ.get("DREAMCODER_HYPRTOOLKIT", config_home / "hypr/hyprtoolkit.conf")

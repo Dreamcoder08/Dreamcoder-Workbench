@@ -43,7 +43,8 @@ teardown() {
     ! grep -q 'hypr-colors-${MODE}.lua' "$script"
     grep -q '"${_link%.conf}-${MODE}.conf"' "$script"
     grep -q 'Dreamcoder-${MODE^}.yaml' "$script"
-    grep -q 'ln -sf "dreamcoder-${MODE}.theme"' "$script"
+    # btop's dreamcoder.theme is written by the sync, never flipped to stale copies.
+    ! grep -qF 'dreamcoder-${MODE}.theme' "$script"
     # Zellij selects a stable theme name; only a legacy selector is migrated.
     grep -qF "sed -i 's/^theme \".*\"/theme \"dreamcoder\"/' \"\${ZELLIJ_CONF}\"" "$script"
     ! grep -qF 'theme \"dreamcoder-${MODE}\"' "$script"
