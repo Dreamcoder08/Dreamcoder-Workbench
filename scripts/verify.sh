@@ -32,10 +32,10 @@ else
 fi
 
 BTOP_THEME="${CONFIG_HOME}/btop/themes/dreamcoder.theme"
-if [[ -L "${BTOP_THEME}" ]]; then
-  ok "btop dreamcoder.theme symlink: $(readlink "${BTOP_THEME}")"
+if [[ -f "${BTOP_THEME}" && ! -L "${BTOP_THEME}" ]]; then
+  ok "btop dreamcoder.theme written by the sync"
 else
-  fail "btop dreamcoder.theme missing or not a symlink"
+  fail "btop dreamcoder.theme missing or a legacy symlink (run: dreamcoder sync)"
 fi
 
 BTOP_CONF="${CONFIG_HOME}/btop/btop.conf"

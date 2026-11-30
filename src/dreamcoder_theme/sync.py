@@ -353,6 +353,18 @@ def sync_ml4w_color_roles(target: Path | None, active: dict[str, str]) -> bool:
     return any(changed)
 
 
+def sync_btop_live_theme(target: Path | None, active: dict[str, str]) -> bool:
+    """Write btop's live dreamcoder.theme with the active mode.
+
+    Replaces a legacy symlink to per-mode copies in ~/.config/btop/themes
+    instead of writing through it: those copies were never regenerated.
+    Only where ~/.config/btop/themes exists.
+    """
+    if target is None or not target.parent.is_dir():
+        return False
+    return write_if_changed(target, btop_content(active), replace_symlink=True)
+
+
 def sync_hypr_dreamcoder_colors(target: Path | None, active: dict[str, str]) -> bool:
     """Write the Hyprland colours custom.lua loads last with the active mode.
 
@@ -482,6 +494,7 @@ def sync_active_targets(
             paths.ml4w_quickshell_opacity, active
         ),
         "ml4w_color_roles": sync_ml4w_color_roles(paths.ml4w_color_roles, active),
+        "btop_live_theme": sync_btop_live_theme(paths.btop_live_theme, active),
         "hypr_dreamcoder_colors": sync_hypr_dreamcoder_colors(paths.hypr_dreamcoder_colors, active),
         "quickshell_overview_colors": sync_quickshell_overview_colors(
             paths.quickshell_overview_colors, active
