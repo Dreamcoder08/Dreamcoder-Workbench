@@ -4,17 +4,16 @@ Thanks for helping improve Dreamcoder Workbench. Report bugs and propose changes
 
 ## Prepare a local development environment
 
-Python 3.11 or newer is required. Clone the repository, then from its root:
+Python 3.11 or newer is required. [uv](https://docs.astral.sh/uv/) owns the development environment and pins every tool through `uv.lock`. Clone the repository, then from its root:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[dev]'
-python -m pip install pre-commit
-pre-commit install
+uv sync
+uv run pre-commit install
 ```
 
-Reactivate `.venv` in each new shell. `pre-commit` is separate from the project's dev extras. Some checks also need external tools, including ShellCheck; see the [Makefile](Makefile) and [hook configuration](.pre-commit-config.yaml). For desktop installation rather than development, use [INSTALL.md](INSTALL.md).
+No shell activation is needed: `uv run` resolves the locked environment for every command, so the tools you run locally are the exact versions CI uses. `pre-commit` ships in the project's `dev` dependency group. Some checks also need external tools, including ShellCheck; see the [Makefile](Makefile) and [hook configuration](.pre-commit-config.yaml). For desktop installation rather than development, use [INSTALL.md](INSTALL.md).
+
+Development tools are pinned to the newest releases inside the project's supply-chain window, `exclude-newer` in `pyproject.toml`. `uv.lock` is committed, so `uv sync --frozen` in CI installs exactly what you have locally. To move the window forward, bump `exclude-newer`, refresh the pins in the `dev` group, then run `uv lock` and `uv run pre-commit run --all-files`.
 
 ## Check your change
 
@@ -27,7 +26,7 @@ make type-check    # mypy src/ via the pinned pre-commit hook
 make lint          # all three above
 make test          # pytest tests/ -v
 make coverage      # pytest with coverage report
-python scripts/validate-markdown-links.py
+uv run python scripts/validate-markdown-links.py
 pre-commit run --all-files
 ```
 
