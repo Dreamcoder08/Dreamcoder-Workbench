@@ -14,6 +14,7 @@ def nvim_ui_groups(
 ) -> list[str]:
     return [
         hl("Normal", fg=fg, bg=normal_bg),
+        hl("NormalNC", fg=fg, bg=normal_bg),
         hl("NormalFloat", fg=fg, bg=c["surface0"]),
         hl("FloatBorder", fg=c["border_ui"], bg=c["surface0"]),
         hl("FloatTitle", fg=c["accent"], bold=True),

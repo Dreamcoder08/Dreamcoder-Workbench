@@ -121,6 +121,11 @@ def nvim_content(c: dict[str, str]) -> str:
 -- Can also be loaded directly: vim.cmd.colorscheme("dreamcoder-{variant_name}")
 -- ========================================================
 
+vim.cmd("hi clear")
+if vim.fn.exists("syntax_on") == 1 then
+  vim.cmd("syntax reset")
+end
+vim.o.background = "{variant_name}"
 vim.g.colors_name = "dreamcoder-{variant_name}"
 
 local c = {{

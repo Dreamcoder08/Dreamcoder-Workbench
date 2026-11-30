@@ -1,6 +1,7 @@
 """Neovim syntax readability tests for Dreamcoder themes."""
 
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -137,6 +138,63 @@ class NvimReadabilityTest(unittest.TestCase):
         for group in ("NormalFloat", "FloatBorder"):
             block = rendered.split(f'"{group}", {{', 1)[1].split("})", 1)[0]
             self.assertIn(f'bg = "{dark["surface0"]}"', block)
+
+    def test_colorscheme_clears_stale_highlights_and_sets_background(self):
+        """Each variant must reset stale highlights and sync vim.o.background."""
+        for mode in ("dark", "light"):
+            palette = self.modes[mode]
+            rendered = nvim_content(palette)
+            self.assertIn('vim.cmd("hi clear")', rendered)
+            self.assertIn(f'vim.o.background = "{mode}"', rendered)
+            self.assertIn(f'vim.g.colors_name = "dreamcoder-{mode}"', rendered)
+            normal_nc = rendered.split('"NormalNC", {', 1)[1].split("})", 1)[0]
+            self.assertIn(f'fg = "{palette["text"]}"', normal_nc)
+            self.assertIn(f'bg = "{palette["bg"]}"', normal_nc)
+
+    def test_render_markdown_and_incline_groups_present_and_readable(self):
+        """RenderMarkdown and Incline groups must follow the active mode tokens with WCAG AA contrast."""
+        required_groups = (
+            "RenderMarkdownH1",
+            "RenderMarkdownH2",
+            "RenderMarkdownH3",
+            "RenderMarkdownH4",
+            "RenderMarkdownH5",
+            "RenderMarkdownH6",
+            "RenderMarkdownH1Bg",
+            "RenderMarkdownH2Bg",
+            "RenderMarkdownH3Bg",
+            "RenderMarkdownH4Bg",
+            "RenderMarkdownH5Bg",
+            "RenderMarkdownH6Bg",
+            "RenderMarkdownCode",
+            "RenderMarkdownCodeInline",
+            "RenderMarkdownBullet",
+            "InclineNormal",
+            "InclineNormalNC",
+        )
+        for mode in ("dark", "light"):
+            palette = self.modes[mode]
+            rendered = nvim_content(palette)
+            for group in required_groups:
+                self.assertIn(f'"{group}", {{', rendered, f"Missing {group} in {mode}")
+
+            h1_bg_block = rendered.split('"RenderMarkdownH1Bg", {', 1)[1].split("})", 1)[0]
+            fg_match = re.search(r'fg = "(#[0-9a-fA-F]{6})"', h1_bg_block)
+            bg_match = re.search(r'bg = "(#[0-9a-fA-F]{6})"', h1_bg_block)
+            self.assertIsNotNone(fg_match, f"RenderMarkdownH1Bg missing fg in {mode}")
+            self.assertIsNotNone(bg_match, f"RenderMarkdownH1Bg missing bg in {mode}")
+            assert fg_match and bg_match
+            self.assertGreaterEqual(
+                contrast(fg_match.group(1), bg_match.group(1)),
+                4.5,
+                f"RenderMarkdownH1Bg contrast too low in {mode}",
+            )
+            if mode == "light":
+                self.assertGreater(
+                    rel_luminance(bg_match.group(1)),
+                    0.7,
+                    f"Light RenderMarkdownH1Bg bg {bg_match.group(1)} must be a light surface",
+                )
 
 
 if __name__ == "__main__":
