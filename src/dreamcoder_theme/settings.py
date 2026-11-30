@@ -69,6 +69,8 @@ class ThemePaths:
     ml4w_color_roles: Path | None = None
     # quickshell-overview's palette (SUPER+Tab overview).
     quickshell_overview_colors: Path | None = None
+    # Hyprland colours that custom.lua loads last (overrides colors.lua).
+    hypr_dreamcoder_colors: Path | None = None
     gtk3_canonical: Path | None = None
     gtk3_state: Path | None = None
     gtk4_config: Path | None = None
@@ -77,6 +79,13 @@ class ThemePaths:
     qt6ct_config: Path | None = None
     qt6ct_canonical: Path | None = None
     qt6ct_state: Path | None = None
+    # GTK Light overlay: its own canonical asset and ownership state, so the
+    # Dark import (and its existing state) is never rebound. None keeps the
+    # legacy behaviour where Light only releases the Dark import.
+    gtk3_light_canonical: Path | None = None
+    gtk3_light_state: Path | None = None
+    gtk4_light_canonical: Path | None = None
+    gtk4_light_state: Path | None = None
     gentle_shell_theme: Path | None = None
     gentle_shell_settings: Path | None = None
     herdr_repo_variants: Path = field(
@@ -207,6 +216,9 @@ def theme_paths() -> ThemePaths:
         ml4w_color_roles=Path(
             os.environ.get("DREAMCODER_ML4W_COLOR_ROLES", config_home / "ml4w/colors")
         ),
+        hypr_dreamcoder_colors=Path(
+            os.environ.get("DREAMCODER_HYPR_DC_COLORS", config_home / "hypr/dreamcoder-colors.lua")
+        ),
         quickshell_overview_colors=Path(
             os.environ.get(
                 "DREAMCODER_QS_OVERVIEW_COLORS",
@@ -290,6 +302,16 @@ def theme_paths() -> ThemePaths:
                 ("config", config_home / directory / config_name),
                 ("canonical", config_home / directory / asset_name),
                 ("state", config_home / "dreamcoder" / f"{target}-ownership.json"),
+            )
+        },
+        **{
+            f"{target}_light_{kind}": Path(
+                os.environ.get(f"DREAMCODER_{target.upper()}_LIGHT_{kind.upper()}", fallback)
+            ).expanduser()
+            for target, directory in (("gtk3", "gtk-3.0"), ("gtk4", "gtk-4.0"))
+            for kind, fallback in (
+                ("canonical", config_home / directory / "dreamcoder-light.css"),
+                ("state", config_home / "dreamcoder" / f"{target}-light-ownership.json"),
             )
         },
         # Desktop/WM targets

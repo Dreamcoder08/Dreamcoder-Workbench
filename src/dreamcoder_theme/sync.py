@@ -92,6 +92,9 @@ from .writers import (
 from .writers_gtk_qt import _same_file, update_gtk_import, update_qt_palette
 
 TOOLKIT_TARGETS = ("gtk3", "gtk4", "qt6ct")
+TOOLKIT_KINDS = ("config", "canonical", "state", "light_canonical", "light_state")
+# The GTK writers treat "dark" as "own this import" and "light" as "release it".
+_OWN, _RELEASE = "dark", "light"
 
 
 def toolkit_paths(paths: Any) -> list[Path]:
@@ -99,8 +102,8 @@ def toolkit_paths(paths: Any) -> list[Path]:
     return [
         path
         for target in TOOLKIT_TARGETS
-        for kind in ("config", "canonical", "state")
-        if (path := getattr(paths, f"{target}_{kind}")) is not None
+        for kind in TOOLKIT_KINDS
+        if (path := getattr(paths, f"{target}_{kind}", None)) is not None
     ]
 
 
@@ -111,12 +114,7 @@ def preflight_toolkit_paths(paths: Any) -> None:
         value
         for name, value in vars(paths).items()
         if isinstance(value, Path)
-        and name
-        not in {
-            f"{target}_{kind}"
-            for target in TOOLKIT_TARGETS
-            for kind in ("config", "canonical", "state")
-        }
+        and name not in {f"{target}_{kind}" for target in TOOLKIT_TARGETS for kind in TOOLKIT_KINDS}
     ]
     from .core import settings_path
 
@@ -190,8 +188,22 @@ def sync_toolkit_targets(paths: Any, active: dict[str, str], mode: str) -> dict[
         )
         if config is None:
             continue
+        light_canonical = getattr(paths, f"{target}_light_canonical", None)
+        light_state = getattr(paths, f"{target}_light_state", None)
         opted_in = bool(os.environ.get(f"DREAMCODER_{target.upper()}_CONFIG"))
-        if not (config.exists() or state.exists() or opted_in):
+        if not (
+            config.exists()
+            or state.exists()
+            or (light_state is not None and light_state.exists())
+            or opted_in
+        ):
+            continue
+        if light_canonical is not None and light_state is not None:
+            changed.update(
+                _sync_gtk_overlay(
+                    target, config, canonical, state, light_canonical, light_state, active, mode
+                )
+            )
             continue
         renderer = qt6ct_content if target == "qt6ct" else gtk_content
         writer = update_qt_palette if target == "qt6ct" else update_gtk_import
@@ -199,6 +211,37 @@ def sync_toolkit_targets(paths: Any, active: dict[str, str], mode: str) -> dict[
             changed[f"{target}_canonical"] = write_if_changed(canonical, renderer(active))
         changed[target] = writer(config, canonical, state, mode)
     return changed
+
+
+def _sync_gtk_overlay(
+    target: str,
+    config: Path,
+    dark_canonical: Path,
+    dark_state: Path,
+    light_canonical: Path,
+    light_state: Path,
+    active: dict[str, str],
+    mode: str,
+) -> dict[str, bool]:
+    """Own the active mode's GTK import, releasing the other mode's first.
+
+    Release runs only for a mode that holds ownership state: the writer rejects
+    a managed marker it does not own, and the marker then belongs to the other
+    mode. Releasing first keeps exactly one managed import, last in gtk.css.
+    """
+    canonical, state = (
+        (dark_canonical, dark_state) if mode == "dark" else (light_canonical, light_state)
+    )
+    other_canonical, other_state = (
+        (light_canonical, light_state) if mode == "dark" else (dark_canonical, dark_state)
+    )
+    released = other_state.exists() and update_gtk_import(
+        config, other_canonical, other_state, _RELEASE
+    )
+    asset = write_if_changed(canonical, gtk_content(active))
+    owned = update_gtk_import(config, canonical, state, _OWN)
+    key = target if mode == "dark" else f"{target}_light"
+    return {f"{key}_canonical": asset, target: bool(released or owned)}
 
 
 class ThemeGateError(RuntimeError):
@@ -303,6 +346,18 @@ def sync_ml4w_color_roles(target: Path | None, active: dict[str, str]) -> bool:
         for name, content in ml4w_color_roles_content(active).items()
     ]
     return any(changed)
+
+
+def sync_hypr_dreamcoder_colors(target: Path | None, active: dict[str, str]) -> bool:
+    """Write the Hyprland colours custom.lua loads last with the active mode.
+
+    Replaces a legacy symlink to per-mode copies instead of writing through it:
+    those copies were never regenerated, so Light loaded a retired palette.
+    Only where ~/.config/hypr exists.
+    """
+    if target is None or not target.parent.is_dir():
+        return False
+    return write_if_changed(target, hypr_colors_lua_content(active), replace_symlink=True)
 
 
 def sync_quickshell_overview_colors(target: Path | None, active: dict[str, str]) -> bool:
@@ -422,6 +477,7 @@ def sync_active_targets(
             paths.ml4w_quickshell_opacity, active
         ),
         "ml4w_color_roles": sync_ml4w_color_roles(paths.ml4w_color_roles, active),
+        "hypr_dreamcoder_colors": sync_hypr_dreamcoder_colors(paths.hypr_dreamcoder_colors, active),
         "quickshell_overview_colors": sync_quickshell_overview_colors(
             paths.quickshell_overview_colors, active
         ),

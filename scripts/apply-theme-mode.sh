@@ -84,11 +84,9 @@ fi
 if [[ -L "${HYPR_CONF}" ]]; then
   ln -sf "colors-${MODE}.conf" "${HYPR_CONF}"
 fi
-# --- Hyprland: flip dreamcoder-colors.lua ---
-HYPR_DC_LUA="${CONFIG_HOME}/hypr/dreamcoder-colors.lua"
-if [[ -L "${HYPR_DC_LUA}" ]]; then
-  ln -sf "hypr-colors-${MODE}.lua" "${HYPR_DC_LUA}"
-fi
+# Hyprland's dreamcoder-colors.lua is written by the sync with the active mode
+# (sync_hypr_dreamcoder_colors); the per-mode copies it used to point at were
+# never regenerated.
 # --- Kitty: flip legacy colors-dreamcoder.conf / dreamcoder-ui.conf symlinks ---
 # The sync now writes both as regular generated files, so this only acts on a
 # leftover symlink (it keeps the sync from writing through it into the wrong

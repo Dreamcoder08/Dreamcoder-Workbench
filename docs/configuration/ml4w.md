@@ -188,6 +188,10 @@ one of those files silently disappears on the next upgrade. The rule:
 - **Put hooks in files ML4W never ships.** `custom.lua` (generated from the
   profile) loads `dreamcoder-colors`; `hyprland.lua` already requires
   `custom.lua` when it exists, so nothing is injected into `hyprland.lua`.
+  The sync writes `~/.config/hypr/dreamcoder-colors.lua` with the active mode
+  (override with `DREAMCODER_HYPR_DC_COLORS`). It used to be a symlink flipped
+  to per-mode copies that were never regenerated, so Light loaded a retired
+  palette; the sync replaces that symlink with a regular file.
   `dreamcoder doctor` accepts the loader from `custom.lua` (a legacy require in
   `hyprland.lua` is still recognised).
 - **When a hook must live in an ML4W file, make it re-appliable.**

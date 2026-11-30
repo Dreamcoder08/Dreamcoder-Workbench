@@ -740,3 +740,84 @@ def test_live_warp_write_never_writes_through_a_variant_symlink(mock_paths, acti
         for p in patches:
             p.stop()
     assert calls[mock_paths.warp].get("replace_symlink") is True
+
+
+# ── GTK Light overlay ──────────────────────────────────────────────────────
+# Light owns its own import (dreamcoder-light.css, separate ownership state) so
+# libadwaita apps keep the Dreamcoder identity in both modes instead of falling
+# back to Matugen's wallpaper colours. Each switch releases the other mode's
+# import before owning its own, so exactly one managed import exists.
+
+
+def _gtk_overlay_paths(mock_paths: Any, tmp_path: Path) -> Any:
+    return replace(
+        mock_paths,
+        **{
+            f"gtk3_{kind}": tmp_path / name
+            for kind, name in (
+                ("config", "gtk.css"),
+                ("canonical", "dreamcoder-dark.css"),
+                ("state", "gtk3-ownership.json"),
+                ("light_canonical", "dreamcoder-light.css"),
+                ("light_state", "gtk3-light-ownership.json"),
+            )
+        },
+    )
+
+
+def _gtk_imports(config: Path) -> list[str]:
+    return [line for line in config.read_text().splitlines() if line.startswith("@import")]
+
+
+def test_gtk_light_owns_a_light_import_after_dark(mock_paths, tmp_path):
+    paths = _gtk_overlay_paths(mock_paths, tmp_path)
+    original = '@import "colors.css";\nbutton { color: red; }\n'
+    paths.gtk3_config.write_text(original)
+
+    sync.sync_toolkit_targets(paths, dict(V["dark"]), "dark")
+    sync.sync_toolkit_targets(paths, dict(V["light"]), "light")
+
+    assert _gtk_imports(paths.gtk3_config) == [
+        '@import "colors.css";',
+        f'@import "{paths.gtk3_light_canonical}";',
+    ]
+    assert paths.gtk3_light_canonical.read_text() == sync.gtk_content(V["light"])
+    assert paths.gtk3_light_state.is_file()
+    assert not paths.gtk3_state.exists()
+    assert "button { color: red; }" in paths.gtk3_config.read_text()
+
+
+def test_gtk_dark_releases_the_light_import(mock_paths, tmp_path):
+    paths = _gtk_overlay_paths(mock_paths, tmp_path)
+    paths.gtk3_config.write_text('@import "colors.css";\n')
+
+    sync.sync_toolkit_targets(paths, dict(V["light"]), "light")
+    sync.sync_toolkit_targets(paths, dict(V["dark"]), "dark")
+
+    assert _gtk_imports(paths.gtk3_config) == [
+        '@import "colors.css";',
+        f'@import "{paths.gtk3_canonical}";',
+    ]
+    assert not paths.gtk3_light_state.exists()
+    assert paths.gtk3_state.is_file()
+
+
+def test_gtk_repeated_light_is_a_no_op(mock_paths, tmp_path):
+    paths = _gtk_overlay_paths(mock_paths, tmp_path)
+    paths.gtk3_config.write_text('@import "colors.css";\n')
+    sync.sync_toolkit_targets(paths, dict(V["light"]), "light")
+    before = paths.gtk3_config.read_bytes()
+
+    changes = sync.sync_toolkit_targets(paths, dict(V["light"]), "light")
+
+    assert not any(changes.values())
+    assert paths.gtk3_config.read_bytes() == before
+
+
+def test_gtk_mode_flips_keep_exactly_one_managed_import(mock_paths, tmp_path):
+    paths = _gtk_overlay_paths(mock_paths, tmp_path)
+    paths.gtk3_config.write_text('@import "colors.css";\n')
+    for mode in ("dark", "light", "dark", "light", "light", "dark"):
+        sync.sync_toolkit_targets(paths, dict(V[mode]), mode)
+        assert paths.gtk3_config.read_text().count("dreamcoder managed") == 1
+        assert len(_gtk_imports(paths.gtk3_config)) == 2

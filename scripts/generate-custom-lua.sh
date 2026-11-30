@@ -168,8 +168,8 @@ emit_header() {
 -- Manual changes to this file will be overwritten.
 -- ============================================================================
 
--- Dreamcoder colours (dreamcoder-colors.lua, flipped per mode by
--- apply-theme-mode.sh). Guarded so a missing file never breaks the config.
+-- Dreamcoder colours (dreamcoder-colors.lua, written with the active mode by
+-- the theme sync). Guarded so a missing file never breaks the config.
 do
   local dc = io.open(os.getenv("HOME") .. "/.config/hypr/dreamcoder-colors.lua", "r")
   if dc then

@@ -113,9 +113,12 @@ session if it retains its previous theme selection.
 
 ## GTK and Qt
 
-The Dark GTK surfaces write `dreamcoder-dark.css` into `~/.config/gtk-3.0` and
-`~/.config/gtk-4.0` and add a managed import to each `gtk.css`. That file is a
-named-colour sheet (`@define-color` only), not a widget stylesheet.
+Each mode writes its own named-colour sheet into `~/.config/gtk-3.0` and
+`~/.config/gtk-4.0` (`dreamcoder-dark.css` or `dreamcoder-light.css`) and owns a
+managed import of it in each `gtk.css`. The sheet holds `@define-color` lines
+only; it is not a widget stylesheet. The import comes after Matugen's
+`colors.css` and redefines every name in it, so libadwaita apps keep the
+Dreamcoder identity in both modes instead of following the wallpaper.
 
 Measured reach (headless GTK 3.24.52, GTK 4.22.5, libadwaita 1.9):
 
@@ -129,8 +132,13 @@ Measured reach (headless GTK 3.24.52, GTK 4.22.5, libadwaita 1.9):
   state, and are not affected by the GTK sheets.
 
 Ownership is reversible. The canonical file, the managed import and an
-`*-ownership.json` record change together, and Light removes the import and
-restores the previous content instead of writing a Light GTK asset.
+ownership record (`gtk3-ownership.json` for Dark, `gtk3-light-ownership.json`
+for Light, likewise for gtk4) change together. A mode switch first releases the
+other mode's import, restoring the bytes it inserted, and then owns its own, so
+`gtk.css` always holds exactly one managed import. Override the Light paths with
+`DREAMCODER_GTK3_LIGHT_CANONICAL`, `DREAMCODER_GTK3_LIGHT_STATE` and the `GTK4`
+equivalents. Qt keeps the previous behaviour: Light restores the original
+`qt6ct.conf` palette selection.
 
 Growing this coverage to plain GTK 3 and non-Adw GTK 4 would require explicit
 widget rules in `gtk-dark.css`. That is a visible design change, not a
