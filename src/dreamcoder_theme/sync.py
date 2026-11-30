@@ -305,6 +305,18 @@ def sync_ml4w_color_roles(target: Path | None, active: dict[str, str]) -> bool:
     return any(changed)
 
 
+def sync_hypr_dreamcoder_colors(target: Path | None, active: dict[str, str]) -> bool:
+    """Write the Hyprland colours custom.lua loads last with the active mode.
+
+    Replaces a legacy symlink to per-mode copies instead of writing through it:
+    those copies were never regenerated, so Light loaded a retired palette.
+    Only where ~/.config/hypr exists.
+    """
+    if target is None or not target.parent.is_dir():
+        return False
+    return write_if_changed(target, hypr_colors_lua_content(active), replace_symlink=True)
+
+
 def sync_quickshell_overview_colors(target: Path | None, active: dict[str, str]) -> bool:
     """Write quickshell-overview's palette (SUPER+Tab) with the active Dreamcoder roles.
 
@@ -422,6 +434,7 @@ def sync_active_targets(
             paths.ml4w_quickshell_opacity, active
         ),
         "ml4w_color_roles": sync_ml4w_color_roles(paths.ml4w_color_roles, active),
+        "hypr_dreamcoder_colors": sync_hypr_dreamcoder_colors(paths.hypr_dreamcoder_colors, active),
         "quickshell_overview_colors": sync_quickshell_overview_colors(
             paths.quickshell_overview_colors, active
         ),

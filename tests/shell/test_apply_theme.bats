@@ -39,7 +39,8 @@ teardown() {
     grep -q 'ln -sf "colors-${MODE}.css"' "$script"
     grep -q 'ln -sf "colors-${MODE}.rasi"' "$script"
     grep -q 'ln -sf "colors-${MODE}.lua"' "$script"
-    grep -q 'ln -sf "hypr-colors-${MODE}.lua"' "$script"
+    # dreamcoder-colors.lua is written by the sync, never flipped to stale copies.
+    ! grep -q 'hypr-colors-${MODE}.lua' "$script"
     grep -q '"${_link%.conf}-${MODE}.conf"' "$script"
     grep -q 'Dreamcoder-${MODE^}.yaml' "$script"
     grep -q 'ln -sf "dreamcoder-${MODE}.theme"' "$script"
