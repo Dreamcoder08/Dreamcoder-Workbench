@@ -128,8 +128,9 @@ Measured reach (headless GTK 3.24.52, GTK 4.22.5, libadwaita 1.9):
   keep the colours of their active GTK theme. A `@define-color` name resolves
   inside the sheet that defines it, so an import-only sheet never overrides the
   widget styles those applications already set.
-- Qt applications read `qt6ct-dark.conf`, a palette file with 21 ARGB roles per
-  state, and are not affected by the GTK sheets.
+- Qt applications read the mode's qt6ct palette (`dreamcoder-dark.conf` or
+  `dreamcoder-light.conf`, 21 ARGB roles per state) and are not affected by the
+  GTK sheets.
 
 Ownership is reversible. The canonical file, the managed import and an
 ownership record (`gtk3-ownership.json` for Dark, `gtk3-light-ownership.json`
@@ -137,8 +138,12 @@ for Light, likewise for gtk4) change together. A mode switch first releases the
 other mode's import, restoring the bytes it inserted, and then owns its own, so
 `gtk.css` always holds exactly one managed import. Override the Light paths with
 `DREAMCODER_GTK3_LIGHT_CANONICAL`, `DREAMCODER_GTK3_LIGHT_STATE` and the `GTK4`
-equivalents. Qt keeps the previous behaviour: Light restores the original
-`qt6ct.conf` palette selection.
+equivalents. Qt follows the same contract: each mode owns `color_scheme_path`
+and `custom_palette` in `qt6ct.conf`, pointing at `colors/dreamcoder-dark.conf`
+or `colors/dreamcoder-light.conf` (`qt6ct-ownership.json` /
+`qt6ct-light-ownership.json`; override with `DREAMCODER_QT6CT_LIGHT_CANONICAL`
+and `DREAMCODER_QT6CT_LIGHT_STATE`). Qt applications read the palette when they
+start, so running ones keep the previous mode until restarted.
 
 Growing this coverage to plain GTK 3 and non-Adw GTK 4 would require explicit
 widget rules in `gtk-dark.css`. That is a visible design change, not a

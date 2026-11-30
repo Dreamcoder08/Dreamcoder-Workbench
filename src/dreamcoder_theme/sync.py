@@ -42,6 +42,7 @@ from .renderers import (
     hypr_colors_conf_content,
     hypr_colors_lua_content,
     hypr_content,
+    hyprtoolkit_content,
     kitty_content,
     kitty_ui_content,
     lazygit_content,
@@ -198,48 +199,53 @@ def sync_toolkit_targets(paths: Any, active: dict[str, str], mode: str) -> dict[
             or opted_in
         ):
             continue
+        renderer = qt6ct_content if target == "qt6ct" else gtk_content
+        writer = update_qt_palette if target == "qt6ct" else update_gtk_import
         if light_canonical is not None and light_state is not None:
             changed.update(
-                _sync_gtk_overlay(
-                    target, config, canonical, state, light_canonical, light_state, active, mode
+                _sync_mode_overlay(
+                    target,
+                    renderer,
+                    writer,
+                    (config, canonical, state, light_canonical, light_state),
+                    active,
+                    mode,
                 )
             )
             continue
-        renderer = qt6ct_content if target == "qt6ct" else gtk_content
-        writer = update_qt_palette if target == "qt6ct" else update_gtk_import
         if mode == "dark":
             changed[f"{target}_canonical"] = write_if_changed(canonical, renderer(active))
         changed[target] = writer(config, canonical, state, mode)
     return changed
 
 
-def _sync_gtk_overlay(
+def _sync_mode_overlay(
     target: str,
-    config: Path,
-    dark_canonical: Path,
-    dark_state: Path,
-    light_canonical: Path,
-    light_state: Path,
+    renderer: Callable[[dict[str, str]], str],
+    writer: Callable[[Path, Path, Path, str], bool],
+    toolkit: tuple[Path, Path, Path, Path, Path],
     active: dict[str, str],
     mode: str,
 ) -> dict[str, bool]:
-    """Own the active mode's GTK import, releasing the other mode's first.
+    """Own the active mode's toolkit selection, releasing the other mode's first.
 
-    Release runs only for a mode that holds ownership state: the writer rejects
-    a managed marker it does not own, and the marker then belongs to the other
-    mode. Releasing first keeps exactly one managed import, last in gtk.css.
+    ``toolkit`` is (config, dark canonical, dark state, light canonical, light
+    state). Release runs only for a mode that holds ownership state: the GTK
+    writer rejects a managed marker it does not own, and the marker then
+    belongs to the other mode. Releasing first restores the user's original
+    selection, so the active mode owns exactly one import (GTK) or palette
+    selection (Qt).
     """
+    config, dark_canonical, dark_state, light_canonical, light_state = toolkit
     canonical, state = (
         (dark_canonical, dark_state) if mode == "dark" else (light_canonical, light_state)
     )
     other_canonical, other_state = (
         (light_canonical, light_state) if mode == "dark" else (dark_canonical, dark_state)
     )
-    released = other_state.exists() and update_gtk_import(
-        config, other_canonical, other_state, _RELEASE
-    )
-    asset = write_if_changed(canonical, gtk_content(active))
-    owned = update_gtk_import(config, canonical, state, _OWN)
+    released = other_state.exists() and writer(config, other_canonical, other_state, _RELEASE)
+    asset = write_if_changed(canonical, renderer(active))
+    owned = writer(config, canonical, state, _OWN)
     key = target if mode == "dark" else f"{target}_light"
     return {f"{key}_canonical": asset, target: bool(released or owned)}
 
@@ -346,6 +352,17 @@ def sync_ml4w_color_roles(target: Path | None, active: dict[str, str]) -> bool:
         for name, content in ml4w_color_roles_content(active).items()
     ]
     return any(changed)
+
+
+def sync_hyprtoolkit(target: Path | None, active: dict[str, str]) -> bool:
+    """Write Hyprland's dialog colours (hyprtoolkit.conf) from the active palette.
+
+    Only where ~/.config/hypr exists; its matugen template is disabled by
+    apply-ml4w-hooks.sh.
+    """
+    if target is None or not target.parent.is_dir():
+        return False
+    return write_if_changed(target, hyprtoolkit_content(active), replace_symlink=True)
 
 
 def sync_hypr_dreamcoder_colors(target: Path | None, active: dict[str, str]) -> bool:
@@ -477,6 +494,7 @@ def sync_active_targets(
             paths.ml4w_quickshell_opacity, active
         ),
         "ml4w_color_roles": sync_ml4w_color_roles(paths.ml4w_color_roles, active),
+        "hyprtoolkit": sync_hyprtoolkit(paths.hyprtoolkit, active),
         "hypr_dreamcoder_colors": sync_hypr_dreamcoder_colors(paths.hypr_dreamcoder_colors, active),
         "quickshell_overview_colors": sync_quickshell_overview_colors(
             paths.quickshell_overview_colors, active
