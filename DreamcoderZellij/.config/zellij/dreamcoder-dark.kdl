@@ -22,14 +22,14 @@ themes {
         border_unfocused "#6B6B6B"
 
         // Tab bar
-        tab_bar_bg "#0D0D0F"
+        tab_bar_bg "#151519"
         tab_active_bg "#6B6B6B"
         tab_active_fg "#A5B4FC"
-        tab_inactive_bg "#0D0D0F"
+        tab_inactive_bg "#151519"
         tab_inactive_fg "#C7C7C7"
 
         // Pane frames
-        pane_frame_bg "#0D0D0F"
+        pane_frame_bg "#151519"
         pane_frame_fg "#6B6B6B"
 
         // Selection

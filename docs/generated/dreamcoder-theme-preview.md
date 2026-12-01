@@ -23,14 +23,14 @@ Semantic tokens are intentionally distinct:
 | `bg` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#000000'></span> `#000000` |
 | `bg_soft` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#0B0B0B'></span> `#0B0B0B` |
 | `surface0` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#0B0B0B'></span> `#0B0B0B` |
-| `surface1` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#0D0D0F'></span> `#0D0D0F` |
+| `surface1` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#151519'></span> `#151519` |
 | `surface2` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#1F1F1F'></span> `#1F1F1F` |
 | `surface3` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#2E2E2E'></span> `#2E2E2E` |
 | `text` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#E6E6E6'></span> `#E6E6E6` |
 | `text_heading` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#F5F5F5'></span> `#F5F5F5` |
 | `muted` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#C7C7C7'></span> `#C7C7C7` |
 | `subtle` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#A7A7A7'></span> `#A7A7A7` |
-| `comment` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#D0D0D0'></span> `#D0D0D0` |
+| `comment` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#9095A3'></span> `#9095A3` |
 | `accent` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#A5B4FC'></span> `#A5B4FC` |
 | `accent_2` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#D4B5FD'></span> `#D4B5FD` |
 | `diagnostic` | <span style='display:inline-block;width:0.9em;height:0.9em;border:1px solid #888;background:#7DD3FC'></span> `#7DD3FC` |
@@ -132,7 +132,7 @@ Semantic tokens are intentionally distinct:
 | --- | ---: | --- |
 | `text` | 16.83:1 | AAA |
 | `muted` | 12.42:1 | AA |
-| `comment` | 13.62:1 | AA |
+| `comment` | 7.01:1 | AA |
 | `accent` | 10.53:1 | AA |
 | `accent_2` | 11.83:1 | AA |
 | `diagnostic` | 12.60:1 | AA |
@@ -146,7 +146,7 @@ Semantic tokens are intentionally distinct:
 | --- | ---: | --- |
 | `text` | 91.7 | ≥75 (body) |
 | `muted` | 72.7 | ≥75 (FAIL) |
-| `comment` | 78.1 | ≥75 (body) |
+| `comment` | 45.2 | ≥75 (FAIL) |
 | `accent` | 63.8 | ≥75 (FAIL) |
 | `accent_2` | 70.0 | ≥75 (FAIL) |
 | `diagnostic` | 73.7 | ≥75 (FAIL) |

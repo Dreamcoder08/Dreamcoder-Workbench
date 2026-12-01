@@ -4,7 +4,7 @@
 :root[data-theme="dark"] {
   --dc-bg: #000000;
   --dc-surface-0: #0b0b0b;
-  --dc-surface-1: #0d0d0f;
+  --dc-surface-1: #151519;
   --dc-surface-2: #1f1f1f;
   --dc-surface-3: #2e2e2e;
   --dc-surface-scroll: #0b0b0b;
@@ -25,7 +25,7 @@
   --dc-error: #f87171;
   --dc-error-runtime: #fb8585;
   --dc-info: #7dd3fc;
-  --dc-syntax-comment: #d0d0d0;
+  --dc-syntax-comment: #9095a3;
   --dc-syntax-keyword: #d8b4fe;
   --dc-syntax-function: #a5b4fc;
   --dc-syntax-string: #34d399;

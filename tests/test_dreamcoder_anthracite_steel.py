@@ -18,7 +18,7 @@ class DreamcoderDarkIdentityTest(unittest.TestCase):
         self.assertEqual(self.dark["bg"], "#000000")
         self.assertEqual(
             [self.dark[f"surface{index}"] for index in range(4)],
-            ["#0B0B0B", "#0D0D0F", "#1F1F1F", "#2E2E2E"],
+            ["#0B0B0B", "#151519", "#1F1F1F", "#2E2E2E"],
         )
         self.assertEqual(self.dark["hover"], "#3A3A3A")
 
