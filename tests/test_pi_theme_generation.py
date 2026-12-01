@@ -251,7 +251,7 @@ class PiThemeGenerationTest(unittest.TestCase):
             # Gentle Shell paints floating cards and the prompt frame with
             # toolSuccessBg/toolPendingBg, so those roles must stay neutral
             # instead of borrowing the success hue.
-            self.assertEqual(theme["colors"]["toolSuccessBg"], "#0D0D0F")
+            self.assertEqual(theme["colors"]["toolSuccessBg"], "#151519")
             self.assertEqual(theme["colors"]["toolPendingBg"], "#0B0B0B")
 
     def test_light_shell_chrome_uses_cream_surfaces_and_brown_focus(self):

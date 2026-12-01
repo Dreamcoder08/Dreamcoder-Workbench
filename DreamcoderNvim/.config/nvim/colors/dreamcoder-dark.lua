@@ -15,12 +15,12 @@ vim.g.colors_name = "dreamcoder-dark"
 local c = {
   bg        = "#000000",
   surface0  = "#0B0B0B",
-  surface1  = "#0D0D0F",
+  surface1  = "#151519",
   surface2  = "#1F1F1F",
   text      = "#E6E6E6",
   muted     = "#C7C7C7",
   subtle    = "#A7A7A7",
-  comment   = "#D0D0D0",
+  comment   = "#9095A3",
   accent    = "#A5B4FC",
   accent2   = "#D4B5FD",
   diagnostic = "#7DD3FC",
@@ -159,7 +159,7 @@ end
   -- ── Popup Menu ────────────────────────────────────────
   vim.api.nvim_set_hl(0, "Pmenu", {
     fg = "#C7C7C7",
-    bg = "#0D0D0F"
+    bg = "#151519"
   })
 
   vim.api.nvim_set_hl(0, "PmenuSel", {
@@ -179,7 +179,7 @@ end
   -- ── Statusline & Winbar ───────────────────────────────
   vim.api.nvim_set_hl(0, "StatusLine", {
     fg = "#E6E6E6",
-    bg = "#0D0D0F"
+    bg = "#151519"
   })
 
   vim.api.nvim_set_hl(0, "StatusLineNC", {
@@ -189,7 +189,7 @@ end
 
   vim.api.nvim_set_hl(0, "StatusLineTerm", {
     fg = "#E6E6E6",
-    bg = "#0D0D0F"
+    bg = "#151519"
   })
 
   vim.api.nvim_set_hl(0, "StatusLineTermNC", {
@@ -199,7 +199,7 @@ end
 
   vim.api.nvim_set_hl(0, "WinBar", {
     fg = "#E6E6E6",
-    bg = "#0D0D0F"
+    bg = "#151519"
   })
 
   vim.api.nvim_set_hl(0, "WinBarNC", {
@@ -220,7 +220,7 @@ end
 
   vim.api.nvim_set_hl(0, "TabLineSel", {
     fg = "#E6E6E6",
-    bg = "#0D0D0F"
+    bg = "#151519"
   })
 
   vim.api.nvim_set_hl(0, "TabLineFill", {
@@ -323,7 +323,7 @@ end
 
   -- ── Classic Syntax ────────────────────────────────────
   vim.api.nvim_set_hl(0, "Comment", {
-    fg = "#D0D0D0",
+    fg = "#9095A3",
     italic = true
   })
 
@@ -433,7 +433,7 @@ end
   })
 
   vim.api.nvim_set_hl(0, "SpecialComment", {
-    fg = "#D0D0D0"
+    fg = "#9095A3"
   })
 
   vim.api.nvim_set_hl(0, "Debug", {
@@ -666,7 +666,7 @@ end
   })
 
   vim.api.nvim_set_hl(0, "@comment", {
-    fg = "#D0D0D0",
+    fg = "#9095A3",
     italic = true
   })
 
@@ -709,7 +709,7 @@ end
   })
 
   vim.api.nvim_set_hl(0, "@markup.quote", {
-    fg = "#D0D0D0",
+    fg = "#9095A3",
     italic = true
   })
 
@@ -855,19 +855,19 @@ end
   })
 
   vim.api.nvim_set_hl(0, "LspReferenceText", {
-    bg = "#0D0D0F"
+    bg = "#151519"
   })
 
   vim.api.nvim_set_hl(0, "LspReferenceRead", {
-    bg = "#0D0D0F"
+    bg = "#151519"
   })
 
   vim.api.nvim_set_hl(0, "LspReferenceWrite", {
-    bg = "#0D0D0F"
+    bg = "#151519"
   })
 
   vim.api.nvim_set_hl(0, "LspInlayHint", {
-    fg = "#D0D0D0",
+    fg = "#9095A3",
     bg = "#0B0B0B"
   })
 
@@ -1092,7 +1092,7 @@ end
 
   vim.api.nvim_set_hl(0, "LazyButton", {
     fg = "#E6E6E6",
-    bg = "#0D0D0F"
+    bg = "#151519"
   })
 
   vim.api.nvim_set_hl(0, "LazyButtonActive", {
@@ -1396,7 +1396,7 @@ end
   -- ── Incline ─────────────────────────────────────────
   vim.api.nvim_set_hl(0, "InclineNormal", {
     fg = "#E6E6E6",
-    bg = "#0D0D0F"
+    bg = "#151519"
   })
 
   vim.api.nvim_set_hl(0, "InclineNormalNC", {
@@ -1410,27 +1410,27 @@ vim.g.dreamcoder_lualine_theme = {
   normal = {
     a = { fg = "#000000", bg = "#A5B4FC", gui = "bold" },
     b = { fg = "#E6E6E6", bg = "#1F1F1F" },
-    c = { fg = "#E6E6E6", bg = "#0D0D0F" },
+    c = { fg = "#E6E6E6", bg = "#151519" },
   },
   insert = {
     a = { fg = "#000000", bg = "#34D399", gui = "bold" },
     b = { fg = "#E6E6E6", bg = "#1F1F1F" },
-    c = { fg = "#E6E6E6", bg = "#0D0D0F" },
+    c = { fg = "#E6E6E6", bg = "#151519" },
   },
   visual = {
     a = { fg = "#000000", bg = "#D8B4FE", gui = "bold" },
     b = { fg = "#E6E6E6", bg = "#1F1F1F" },
-    c = { fg = "#E6E6E6", bg = "#0D0D0F" },
+    c = { fg = "#E6E6E6", bg = "#151519" },
   },
   replace = {
     a = { fg = "#000000", bg = "#FB8585", gui = "bold" },
     b = { fg = "#E6E6E6", bg = "#1F1F1F" },
-    c = { fg = "#E6E6E6", bg = "#0D0D0F" },
+    c = { fg = "#E6E6E6", bg = "#151519" },
   },
   command = {
     a = { fg = "#000000", bg = "#FBBF24", gui = "bold" },
     b = { fg = "#E6E6E6", bg = "#1F1F1F" },
-    c = { fg = "#E6E6E6", bg = "#0D0D0F" },
+    c = { fg = "#E6E6E6", bg = "#151519" },
   },
   inactive = {
     a = { fg = "#C7C7C7", bg = "#0B0B0B" },

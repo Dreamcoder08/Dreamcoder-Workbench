@@ -7,6 +7,6 @@ ZSH_HIGHLIGHT_STYLES[path_pathseparator]='fg=#A5B4FC'; ZSH_HIGHLIGHT_STYLES[path
 ZSH_HIGHLIGHT_STYLES[history-expansion]='fg=#D4B5FD'; ZSH_HIGHLIGHT_STYLES[single-hyphen-option]='fg=#7DD3FC'; ZSH_HIGHLIGHT_STYLES[double-hyphen-option]='fg=#7DD3FC'; ZSH_HIGHLIGHT_STYLES[back-quoted-argument]='fg=#34D399'
 ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=#34D399'; ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=#34D399'; ZSH_HIGHLIGHT_STYLES[dollar-quoted-argument]='fg=#34D399'; ZSH_HIGHLIGHT_STYLES[rc-quote]='fg=#D8B4FE'
 ZSH_HIGHLIGHT_STYLES[dollar-double-quoted-argument]='fg=#D8B4FE'; ZSH_HIGHLIGHT_STYLES[back-double-quoted-argument]='fg=#D8B4FE'; ZSH_HIGHLIGHT_STYLES[back-dollar-quoted-argument]='fg=#D8B4FE'; ZSH_HIGHLIGHT_STYLES[assign]='fg=#E6E6E6'
-ZSH_HIGHLIGHT_STYLES[redirection]='fg=#D4B5FD'; ZSH_HIGHLIGHT_STYLES[comment]='fg=#D0D0D0,italic'; ZSH_HIGHLIGHT_STYLES[variable]='fg=#D8B4FE'; ZSH_HIGHLIGHT_STYLES[mathvar]='fg=#D8B4FE'
+ZSH_HIGHLIGHT_STYLES[redirection]='fg=#D4B5FD'; ZSH_HIGHLIGHT_STYLES[comment]='fg=#9095A3,italic'; ZSH_HIGHLIGHT_STYLES[variable]='fg=#D8B4FE'; ZSH_HIGHLIGHT_STYLES[mathvar]='fg=#D8B4FE'
 ZSH_HIGHLIGHT_STYLES[null]='fg=#C7C7C7'; ZSH_HIGHLIGHT_STYLES[bracket-level-1]='fg=#A5B4FC'; ZSH_HIGHLIGHT_STYLES[bracket-level-2]='fg=#7DD3FC'; ZSH_HIGHLIGHT_STYLES[bracket-level-3]='fg=#34D399'
 ZSH_HIGHLIGHT_STYLES[bracket-level-4]='fg=#D4B5FD'; ZSH_HIGHLIGHT_STYLES[cursor-matchingbracket]='fg=#000000,bg=#A5B4FC'

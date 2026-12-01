@@ -90,10 +90,12 @@ def test_dark_uses_the_authorized_neutral_surface_ladder():
         "bg": "#000000",
         "bg_soft": "#0B0B0B",
         "surface0": "#0B0B0B",
-        "surface1": "#0D0D0F",
+        "surface1": "#151519",
         "surface2": "#1F1F1F",
         "surface3": "#2E2E2E",
     }
+    assert contrast(dark["surface1"], dark["surface0"]) >= 1.07
+    assert contrast(dark["surface2"], dark["surface1"]) >= 1.08
     assert dark["selection"] == dark["selection_bg"] == dark["hover"] == "#3A3A3A"
     assert dark["pressed"] == dark["surface2"]
 
@@ -104,7 +106,12 @@ def test_dark_neutral_text_mirrors_remain_legible_on_raised_roles():
     assert dark["text"] == dark["prompt_text"] == dark["on_surface"] == "#E6E6E6"
     assert dark["muted"] == dark["prompt_muted"] == "#C7C7C7"
     assert dark["subtle"] == dark["disabled"] == "#A7A7A7"
-    assert dark["comment"] == "#D0D0D0"
+    assert dark["comment"] == "#9095A3"
+    # Monotonic descending reading hierarchy: text > muted > subtle > comment
+    assert contrast(dark["text"], dark["bg"]) > contrast(dark["muted"], dark["bg"])
+    assert contrast(dark["muted"], dark["bg"]) > contrast(dark["subtle"], dark["bg"])
+    assert contrast(dark["subtle"], dark["bg"]) > contrast(dark["comment"], dark["bg"])
+    assert contrast(dark["comment"], dark["bg"]) >= 7.0
     assert contrast(dark["text"], dark["surface3"]) >= 10
     assert contrast(dark["selection_fg"], dark["selection_bg"]) >= 7
 
@@ -114,7 +121,7 @@ def test_dark_neutral_text_mirrors_remain_legible_on_raised_roles():
     (
         ("muted", "surface3", 7.0),
         ("subtle", "surface2", 4.5),
-        ("comment", "surface2", 7.0),
+        ("comment", "surface2", 4.5),
         ("accent", "surface2", 4.5),
         ("error", "surface2", 4.5),
         ("warning", "surface2", 4.5),

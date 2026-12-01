@@ -10,8 +10,8 @@
     syntax-theme = Dreamcoder-Dark
 
     # Line colors
-    plus-color = "#227a5b"
-    minus-color = "#904f50"
+    plus-color = "#267e5f"
+    minus-color = "#945354"
     plus-emph-color = "#34D399"
     minus-emph-color = "#FB8585"
 
@@ -22,7 +22,7 @@
     hunk-header-decoration-style = "yellow box"
     hunk-header-file-style = "#A5B4FC"
     hunk-header-line-number-style = "#C7C7C7"
-    hunk-header-color = "#868687"
+    hunk-header-color = "#89898a"
 
     # Commit decorations
     commit-style = "#A5B4FC bold"

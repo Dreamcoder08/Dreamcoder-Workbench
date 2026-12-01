@@ -58,14 +58,19 @@ class NvimReadabilityTest(unittest.TestCase):
         )
 
     def test_dark_comment_distinct_from_subtle(self):
-        """Dark mode comment and subtle must be visually distinguishable."""
+        """Dark mode comment must sit below subtle in the reading hierarchy and stay distinct."""
         dark = self.modes["dark"]
+        bg = dark["bg"]
         comment = dark["comment"]
         subtle = dark["subtle"]
 
-        # Should have at least 1.5:1 contrast to be distinguishable
+        self.assertLess(
+            contrast(comment, bg),
+            contrast(subtle, bg),
+            f"Dark comment {comment} must recede below subtle {subtle}",
+        )
         self.assertGreaterEqual(
-            contrast(comment, subtle), 1.5, f"Dark comment {comment} too similar to subtle {subtle}"
+            contrast(comment, subtle), 1.2, f"Dark comment {comment} too similar to subtle {subtle}"
         )
 
     def test_light_comment_distinct_from_muted(self):
