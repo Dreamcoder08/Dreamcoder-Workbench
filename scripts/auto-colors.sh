@@ -11,6 +11,10 @@ if [[ -z "${WALLPAPER}" && -f "${ML4W_WALLPAPER}" ]]; then
     WALLPAPER="$(cat "${ML4W_WALLPAPER}")"
 fi
 
+if [[ -z "${WALLPAPER}" ]] && command -v awww >/dev/null; then
+    WALLPAPER="$(awww query 2>/dev/null | sed 's/.*image: //' || true)"
+fi
+
 if [[ -z "${WALLPAPER}" ]] && command -v swww >/dev/null; then
     WALLPAPER="$(swww query 2>/dev/null | sed 's/.*image: //' || true)"
 fi
