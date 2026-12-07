@@ -12,7 +12,7 @@ Run `./scripts/dreamcoder sync` (or `./scripts/dreamcoder light|dark`) from `dre
 
 ## Layouts
 
-- `layouts/gentle-shell.json` (`alt-c`): primary Dreamcoder cockpit (Gentle Shell Desktop + Dreamcoder right-column panels `files`, `prs`, `flow`, status bar `dc-panels`, `dc-status`, `verify`, and `needs-you` floating rail).
+- `layouts/gentle-shell.json` (`alt-c`): primary Dreamcoder cockpit (Gentle Shell Desktop + Dreamcoder right-column panels `files`, `prs`, `flow`, status bar `dc-panels`, `dc-status`, `verify`, `needs-you` floating rail, plus Settings › Look options `pane_gaps` and `unfocused_veil`).
 - `layouts/main.json` (`alt-m`): shipped Herdr default layout, themed via `settings.json` (`dreamcoder-light` / `dreamcoder-dark`).
 
 ## Custom Cockpit Mods
@@ -20,7 +20,8 @@ Run `./scripts/dreamcoder sync` (or `./scripts/dreamcoder light|dark`) from `dre
 - `dispatch` (`alt-s`): launch agent in a fresh worktree (`hwt`) or current folder.
 - `dc-engram` (`alt-e`): search project memories from Engram.
 - `verify` (`alt-t` / `alt-shift-t`): background lint/test runner via `hc`.
-- `prs` (`alt-p`), `flow` (`alt-o`), `dc-panels` (`alt-b`), `dc-status`: right-column panels and 400-line work-unit budget bar.
+- `prs` (`alt-p`), `flow` (`alt-o`): focusable (`"focusable": true`) right-column panels (`r` refreshes, `h`/`left`/`Esc` returns to terminal).
+- `dc-panels` (`alt-b`), `dc-status`: right-column switcher and 400-line work-unit budget bar.
 - `needs-you` (`alt-n` / `alt-a`): blocked-agent jump and squad overview.
 
 All cockpit actions are registered under the `"Dreamcoder"` group in `ctrl-shift-p` (Command Palette).

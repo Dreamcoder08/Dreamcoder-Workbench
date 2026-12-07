@@ -15,10 +15,10 @@ Branch: `feat/herdr-app-v0-1-20` (branched from `main` at `ca1f3de`). Delivery: 
 | ID | Specs | Route | Status | Evidence |
 |----|-------|-------|--------|----------|
 | T0 | S1-S4 (baseline) | inline | done | `ca1f3de` (on `main`: `View.close` fix, 5 `checking()` guards, palette entries, v0.1.20 keys, `veil`/`focus_lone`/`program_background`/`bare`, 23-key themes, `AGENTS.local.md`) |
-| T1 | S1 | inline | pending | — |
-| T2 | S2 | inline | pending | — |
-| T3 | S3 | inline | pending | — |
-| T4 | S4 | inline | pending | — |
+| T1 | S1 | inline | done | `cdc2790`; 8/8 `herdr-app check` passed with 0 warnings; `prs` and `flow` `focusable: true` |
+| T2 | S2 | inline | done | live `herdr-app do layout.switch '{"name":"gentle-shell"}'` + `herdr-app status` (`errors: []`); `test_gentle_shell_layout_declares_v0_1_20_look_options` |
+| T3 | S3 | inline | done | `test_programs_json_tiles_align_with_dark_palette_tokens`; live `PYTHONPATH=src python3 scripts/verify-repo-sync.py` → `dreamcoder sync: OK` (with real `herdr` + `herdr-app check`); 35/35 tests green |
+| T4 | S4 | inline | done | `docs/herdr.md` & `AGENTS.local.md` updated; `scripts/validate-markdown-links.py` clean; full pre-commit suite green |
 
 Route declaration: all tasks run inline. Each unit is well under 100 changed lines, shares `tests/test_gentle_shell_theme.py` / `tests/test_herdr_app_theme.py`, and must be validated sequentially against the single live `~/.config/herdr-app` symlinked checkout.
 

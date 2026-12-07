@@ -131,6 +131,15 @@ def test_custom_mods_follow_herdr_v0_1_20_lifecycle_rules() -> None:
         assert meta.get("focusable") is True
 
 
+def test_gentle_shell_layout_declares_v0_1_20_look_options() -> None:
+    """Gentle Shell exposes pane_gaps and unfocused_veil under Settings > Look."""
+    layout = json.loads((APP / "layouts/gentle-shell.json").read_text())
+    options = layout.get("options", {})
+    assert {"pane_gaps", "unfocused_veil"} <= set(options)
+    assert options["pane_gaps"]["default"] == "8"
+    assert options["unfocused_veil"]["default"] == "subtle"
+
+
 @pytest.mark.parametrize("mode", ["dark", "light"])
 def test_pane_focus_ring_is_neutral_and_reads_against_the_border(mode: str) -> None:
     """One accent layer: Hyprland's window frame is cocoa; the pane ring is neutral."""

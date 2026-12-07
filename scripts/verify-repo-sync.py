@@ -23,11 +23,23 @@ import jsonschema
 
 from dreamcoder_theme.herdr_contract import SUPPORTED_PROFILES, detect_profile
 from dreamcoder_theme.palette_tokens import VARIANTS
-from dreamcoder_theme.renderers_herdr import herdr_content
+from dreamcoder_theme.renderers_gentle_shell import gentle_shell_theme_content
+from dreamcoder_theme.renderers_herdr import herdr_app_theme_content, herdr_content
 
 ROOT = Path(__file__).resolve().parent.parent
 
 HERDR_VARIANT_ROOT = ROOT / "DreamcoderHerdr/.config/herdr/dreamcoder"
+HERDR_APP_ROOT = ROOT / "DreamcoderHerdr/.config/herdr-app"
+HERDR_APP_CUSTOM_MODS = (
+    "needs-you",
+    "dc-panels",
+    "prs",
+    "verify",
+    "dispatch",
+    "flow",
+    "dc-status",
+    "dc-engram",
+)
 DEPLOY_DIR = ROOT / "DreamcoderProfiles/deploy"
 DEPLOY_SCHEMA = DEPLOY_DIR / "deploy.schema.json"
 SOURCE_MANIFEST = ROOT / "docs/sources.md"
@@ -129,6 +141,30 @@ def drift_problems() -> list[str]:
                 problems.append(
                     f"drift in generated variant {path} (regenerate with the theme sync)"
                 )
+    for mode in ("dark", "light"):
+        for filename, expected in (
+            (f"dreamcoder-{mode}.json", herdr_app_theme_content(VARIANTS[mode])),
+            (
+                f"dreamcoder-shell-{mode}.json",
+                gentle_shell_theme_content(VARIANTS[mode], mode),
+            ),
+        ):
+            path = HERDR_APP_ROOT / "themes" / filename
+            if not path.is_file():
+                problems.append(f"missing generated herdr-app theme: {path}")
+            elif path.read_text() != expected:
+                problems.append(
+                    f"drift in generated herdr-app theme {path} (regenerate with the theme sync)"
+                )
+    for rel in ("keys.json", "layouts/gentle-shell.json", "programs.json"):
+        path = HERDR_APP_ROOT / rel
+        if not path.is_file():
+            problems.append(f"missing herdr-app config: {path}")
+            continue
+        try:
+            json.loads(path.read_text())
+        except json.JSONDecodeError as error:
+            problems.append(f"invalid JSON in {path}: {error}")
     return problems
 
 
@@ -364,6 +400,20 @@ def optional_host_tool_problems() -> list[str]:
         if result.returncode != 0:
             problems.append(
                 f"herdr config check failed for the {version} light variant: "
+                f"{result.stdout.strip()} {result.stderr.strip()}".strip()
+            )
+    herdr_app = shutil.which("herdr-app")
+    if herdr_app is None:
+        print("herdr-app: not installed — optional mod validation skipped (safe)")
+        return problems
+    for mod in HERDR_APP_CUSTOM_MODS:
+        mod_dir = HERDR_APP_ROOT / "mods" / mod
+        result = subprocess.run(
+            [herdr_app, "check", str(mod_dir)], capture_output=True, text=True, check=False
+        )
+        if result.returncode != 0:
+            problems.append(
+                f"herdr-app check failed for {mod}: "
                 f"{result.stdout.strip()} {result.stderr.strip()}".strip()
             )
     return problems

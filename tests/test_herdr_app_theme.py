@@ -57,3 +57,18 @@ def test_light_theme_maps_canonical_light_tokens() -> None:
 def test_shipped_light_theme_matches_the_renderer() -> None:
     shipped = (THEMES / "dreamcoder-light.json").read_text()
     assert shipped == herdr_app_theme_content(VARIANTS["light"])
+
+
+def test_programs_json_tiles_align_with_dark_palette_tokens() -> None:
+    """Custom program tiles in programs.json stay aligned with canonical dark tokens."""
+    dark = VARIANTS["dark"]
+    programs = json.loads((THEMES.parent / "programs.json").read_text())["programs"]
+    expected = {
+        "gentle-shell": ("accent", "bg"),
+        "yazi": ("info", "bg"),
+        "btop": ("success", "bg"),
+    }
+    for name, (tile_token, fg_token) in expected.items():
+        entry = programs[name]
+        assert entry["tile"].upper() == dark[tile_token].upper()
+        assert entry["color"].upper() == dark[fg_token].upper()

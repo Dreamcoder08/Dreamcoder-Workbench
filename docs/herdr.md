@@ -281,9 +281,12 @@ folded into it. The cockpit adds:
 | `alt-shift-[` / `]` | Move focused tab left or right (`tab.move`) |
 
 All cockpit actions are also registered in the command palette (`ctrl-shift-p`)
-under the **Dreamcoder** group. Because `keys.json` is customized, Herdr never
-injects new upstream default bindings on upgrade; add new defaults manually
-when upgrading `herdr-app` (current baseline: **v0.1.20**).
+under the **Dreamcoder** group. `prs` and `flow` opt into `"focusable": true`
+so `pane.go` (`alt-h/j/k/l`) can focus them (`r` refreshes, `h`/`left`/`Esc`
+returns to the terminal). `gentle-shell` also exposes **Pane gaps** and
+**Unfocused veil** under **Settings › Look**. Because `keys.json` is
+customized, Herdr never injects new upstream default bindings on upgrade; add
+new defaults manually when upgrading `herdr-app` (current baseline: **v0.1.20**).
 
 The right column is a stack whose default child is the Gentle **inspector**
 (changes, todo, agents, jobs, review, session). **Files**, **PRs** and
@@ -344,9 +347,9 @@ layout, via `src/dreamcoder_theme/renderers_herdr.py`) and
 `src/dreamcoder_theme/renderers_gentle_shell.py`), and rewrites the colour
 tables of every `mods/gentle-*/tokens.js` from
 `DreamcoderThemes/dreamcoder/tokens.json`. Never edit those hex
-values by hand; `tests/test_herdr_app_theme.py` and
-`tests/test_gentle_shell_theme.py` fail on stale or unmapped colours and on
-text below 4.5:1.
+values by hand; `tests/test_herdr_app_theme.py`, `tests/test_gentle_shell_theme.py`, and
+`scripts/verify-repo-sync.py` fail on stale or unmapped colours, invalid JSON,
+or text below 4.5:1.
 
 | Key (in this layout) | Action |
 |-----|--------|

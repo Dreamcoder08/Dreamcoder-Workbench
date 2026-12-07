@@ -163,7 +163,9 @@ def test_host_tool_failure_is_not_masked(
     module = _load_verifier()
     _install_layout(module, tmp_path)
     _point_module_at(module, monkeypatch, tmp_path)
-    monkeypatch.setattr(module.shutil, "which", lambda _: "/bin/herdr")
+    monkeypatch.setattr(
+        module.shutil, "which", lambda name: "/bin/herdr" if name == "herdr" else None
+    )
 
     class FakeResult:
         returncode = 1
@@ -188,7 +190,9 @@ def test_host_check_validates_the_installed_version_variant(
     module = _load_verifier()
     _install_layout(module, tmp_path)
     _point_module_at(module, monkeypatch, tmp_path)
-    monkeypatch.setattr(module.shutil, "which", lambda _: "/bin/herdr")
+    monkeypatch.setattr(
+        module.shutil, "which", lambda name: "/bin/herdr" if name == "herdr" else None
+    )
     checked: list[str] = []
 
     class FakeResult:
