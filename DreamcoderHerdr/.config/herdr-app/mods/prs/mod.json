@@ -1,1 +1,12 @@
-{ "place": "none", "title": "Pull requests" }
+{
+  "place": "none",
+  "title": "Pull requests",
+  "palette": [
+    {
+      "title": "Refresh Pull requests",
+      "command": "prs.refresh",
+      "group": "Dreamcoder",
+      "words": "pr github ci refresh"
+    }
+  ]
+}

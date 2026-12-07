@@ -4,7 +4,7 @@
 // Measure instead of trusting the feeling of speed.
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { spaces, panes, focused, exec, theme, nextCommand, home } from "herdr";
+import { checking, spaces, panes, focused, exec, theme, nextCommand, home, window } from "herdr";
 import { duration, flowStats, largestPrs, parseGhJson } from "./stats.js";
 
 const DAYS = 14;
@@ -20,9 +20,10 @@ function location() {
 export default class Flow extends View {
   init(_props, cx) {
     this.stats = null; this.largest = []; this.error = null; this.repo = null;
+    if (checking()) return;
     this.refresh(cx);
-    cx.timer.every(REFRESH_MS, (cx) => this.refresh(cx));
-    cx.timer.every(5000, (cx) => { if (JSON.stringify(location()) !== this.context) this.refresh(cx); });
+    cx.timer.every(REFRESH_MS, (cx) => { if (window()?.visible !== false) this.refresh(cx); });
+    cx.timer.every(5000, (cx) => { if (window()?.visible !== false && JSON.stringify(location()) !== this.context) this.refresh(cx); });
     cx.spawn(async (cx) => { for (;;) if ((await nextCommand()) === "refresh") this.refresh(cx); });
   }
 

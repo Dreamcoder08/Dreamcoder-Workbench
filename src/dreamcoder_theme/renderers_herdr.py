@@ -122,25 +122,43 @@ def herdr_content(profile: HerdrProfile, mode: str, palette: dict[str, str]) -> 
 
 
 _APP_COLOR_MAPPING = (
+    ("background", "bg"),
     ("canvas", "bg"),
     ("chrome", "bg"),
     ("surface", "surface0"),
+    ("popover", "surface1"),
     ("raised", "surface1"),
+    ("hover", "surface1"),
     ("selected", "surface0"),
+    ("border", "border_ui"),
+    ("input", "border_ui"),
     ("selection", "selection"),
     ("foreground", "text"),
     ("muted", "muted"),
     ("dim", "border_ui"),
     ("accent", "accent"),
+    ("accent_foreground", "bg"),
+    ("solid", "accent"),
+    ("solid_foreground", "bg"),
     ("blocked", "error"),
     ("done", "success"),
     ("working", "warning"),
+    ("idle", "muted"),
+    ("unknown", "muted"),
 )
 
 
 # UI secondary labels use subtle (~6.6:1, Primer/Geist range); Light muted stays
 # dark (~11:1) for editors, where comment must stay 2:1 away from it.
-_LIGHT_APP_OVERRIDES = {"chrome": "bg_soft", "selected": "selection", "muted": "subtle"}
+_LIGHT_APP_OVERRIDES = {
+    "chrome": "bg_soft",
+    "popover": "surface0",
+    "hover": "bg_soft",
+    "selected": "selection",
+    "muted": "subtle",
+    "idle": "subtle",
+    "unknown": "subtle",
+}
 
 
 def _app_token(palette: dict[str, str], field: str, token: str) -> str:

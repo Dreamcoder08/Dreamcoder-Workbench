@@ -117,6 +117,7 @@ def gentle_shell_theme_content(palette: dict[str, str], mode: str) -> str:
         "blocked": t["warn"],
         "working": t["info"],
         "idle": t["muted"],
+        "unknown": t["muted"],
         "selection": t["accent"] + ("4D" if mode == "dark" else "33"),
     }
     slots = [color.upper() for color in ansi(palette)]

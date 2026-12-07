@@ -2,6 +2,7 @@
 # every start. Track only the personal files below.
 /*
 !/.gitignore
+!/AGENTS.local.md
 !/settings.json
 !/keys.json
 !/programs.json

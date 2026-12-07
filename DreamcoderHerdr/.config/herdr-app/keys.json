@@ -64,6 +64,43 @@
     "ctrl-shift-up": "agent.prev",
     "f2": "tab.rename",
     "shift-f2": "space.rename",
+    "alt-f2": "pane.rename",
+    "alt-shift-[": {
+      "command": "tab.move",
+      "args": {
+        "by": -1
+      }
+    },
+    "alt-shift-]": {
+      "command": "tab.move",
+      "args": {
+        "by": 1
+      }
+    },
+    "ctrl-alt-left": {
+      "command": "pane.resize",
+      "args": {
+        "direction": "left"
+      }
+    },
+    "ctrl-alt-right": {
+      "command": "pane.resize",
+      "args": {
+        "direction": "right"
+      }
+    },
+    "ctrl-alt-up": {
+      "command": "pane.resize",
+      "args": {
+        "direction": "up"
+      }
+    },
+    "ctrl-alt-down": {
+      "command": "pane.resize",
+      "args": {
+        "direction": "down"
+      }
+    },
     "alt-v": "pane.split:right",
     "alt-d": "pane.split:down",
     "ctrl-t": "tab.new",
@@ -83,6 +120,8 @@
     "ctrl-right": "send:\u001bf",
     "ctrl-shift-c": "terminal.copy",
     "ctrl-shift-v": "terminal.paste",
+    "ctrl-shift-f": "terminal.search",
+    "ctrl-shift-a": "terminal.select_all",
     "ctrl-v": "terminal.paste_image",
     "ctrl-shift-x": "terminal",
     "shift-enter": "send:\u001b\r"

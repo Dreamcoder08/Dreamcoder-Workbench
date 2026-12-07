@@ -1,6 +1,6 @@
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, TextView } from "gpui-base";
-import { closeOverlay, exec, focused, panes, props, spaces, theme } from "herdr";
+import { checking, closeOverlay, exec, focused, panes, props, spaces, theme } from "herdr";
 import {
   localFolder,
   parseProjects,
@@ -28,10 +28,10 @@ export default class EngramRecall extends View {
     this.input.on("change", (_e, cx) => { this.query = this.input.value(); this.sequence++; cx.notify(); });
     this.input.on("submit", (_e, cx) => this.load(cx));
     this.input.focus();
-    this.load(cx);
+    if (!checking()) this.load(cx);
   }
 
-  close() { this.sequence++; closeOverlay(props()?.overlay); }
+  dismiss() { this.sequence++; closeOverlay(props()?.overlay); }
 
   load(cx) {
     const { space, cwd } = location(), folder = localFolder(space, cwd);
@@ -75,7 +75,7 @@ export default class EngramRecall extends View {
   render() {
     const t = theme();
     return v_flex().id("dc-engram").track_focus(this.handle)
-      .on_key_down((e, cx) => { if (e.key === "escape") { this.close(); cx.stop_propagation(); } })
+      .on_key_down((e, cx) => { if (e.key === "escape") { this.dismiss(); cx.stop_propagation(); } })
       .w_full().h(400).p(18).gap(12).bg(t.popover).text_color(t.foreground)
       .child(h_flex().items_center()
         .child(div().flex_1().text_size(15).font_semibold().child("Engram recall"))

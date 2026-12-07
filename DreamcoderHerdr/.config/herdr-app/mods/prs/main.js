@@ -2,7 +2,7 @@
 // Click a PR to expand its checks; click a check to open its CI logs.
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { spaces, panes, focused, exec, theme, notify, nextCommand, home } from "herdr";
+import { checking, spaces, panes, focused, exec, theme, notify, nextCommand, home, window } from "herdr";
 import { checkState, parseGhJson, prSize, REVIEWABLE_LINES, rollup } from "./ci.js";
 
 const FIELDS = "number,title,url,isDraft,headRefName,author,reviewDecision,statusCheckRollup,additions,deletions";
@@ -19,8 +19,9 @@ const REVIEW = { APPROVED: ["Approved", "done"], CHANGES_REQUESTED: ["Changes", 
 export default class Prs extends View {
   init(_props, cx) {
     this.prs = []; this.open = new Set(); this.error = null; this.repo = null;
+    if (checking()) return;
     this.refresh(cx);
-    cx.timer.every(REFRESH_MS, (cx) => this.refresh(cx));
+    cx.timer.every(REFRESH_MS, (cx) => { if (window()?.visible !== false) this.refresh(cx); });
     cx.spawn(async (cx) => {
       for (;;) if ((await nextCommand()) === "refresh") this.refresh(cx, true);
     });

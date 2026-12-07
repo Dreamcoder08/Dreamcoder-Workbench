@@ -91,10 +91,32 @@ def test_gentle_shell_carries_the_former_dreamcoder_cockpit() -> None:
 def test_no_key_targets_a_removed_layout_or_mod() -> None:
     keys = json.loads((APP / "keys.json").read_text())
     actions = [action for section in keys.values() for action in section.values()]
-    assert not any("dc-tabs" in a or a.startswith("layout.switch:dreamcoder") for a in actions)
+    for action in actions:
+        if isinstance(action, str):
+            assert "dc-tabs" not in action
+            assert not action.startswith("layout.switch:dreamcoder")
+        else:
+            cmd = action.get("command", "")
+            args = json.dumps(action.get("args", {}))
+            assert "dc-tabs" not in cmd and "dc-tabs" not in args
+            assert not (cmd == "layout.switch" and "dreamcoder" in args)
     assert keys["global"]["alt-c"] == "layout.switch:gentle-shell"
     assert keys["global"]["alt-p"] == "dc-panels.panel-prs"
     assert keys["global"]["alt-b"] == "dc-panels.panel-files"
+    assert keys["terminal"]["ctrl-shift-f"] == "terminal.search"
+    assert keys["terminal"]["ctrl-shift-a"] == "terminal.select_all"
+    assert keys["global"]["alt-f2"] == "pane.rename"
+
+
+def test_custom_mods_follow_herdr_v0_1_20_lifecycle_rules() -> None:
+    """Custom mods guard side effects with checking() and avoid View.close() collisions."""
+    for name in ("dispatch", "dc-engram"):
+        src = (APP / "mods" / name / "main.js").read_text()
+        assert "close() {" not in src
+        assert "dismiss()" in src
+    for name in ("prs", "flow", "dc-status", "dc-engram", "verify"):
+        src = (APP / "mods" / name / "main.js").read_text()
+        assert "checking()" in src
 
 
 @pytest.mark.parametrize("mode", ["dark", "light"])

@@ -1,5 +1,6 @@
 {
   "id": "root",
+  "title": "Gentle Shell",
   "type": "row",
   "titlebar": "none",
   "traffic_lights": [
@@ -17,7 +18,9 @@
   ],
   "divider": {
     "width": 1,
-    "color": "border"
+    "color": "border",
+    "hover": "accent",
+    "active": "accent"
   },
   "children": [
     {
@@ -149,6 +152,8 @@
                       "radius": 10,
                       "background": "background",
                       "lone": true,
+                      "focus_lone": false,
+                      "veil": 0.15,
                       "border": {
                         "width": 1,
                         "color": "border"
@@ -163,7 +168,8 @@
                         },
                         "height": 40,
                         "position": "top",
-                        "reveal": "always"
+                        "reveal": "always",
+                        "program_background": true
                       }
                     }
                   },
@@ -213,7 +219,10 @@
                       "id": "files",
                       "type": "block",
                       "content": {
-                        "mod": "files"
+                        "mod": "files",
+                        "props": {
+                          "bare": true
+                        }
                       }
                     },
                     {

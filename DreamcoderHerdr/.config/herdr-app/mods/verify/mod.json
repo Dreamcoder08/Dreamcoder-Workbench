@@ -1,1 +1,18 @@
-{ "place": "none", "title": "Verify" }
+{
+  "place": "none",
+  "title": "Verify",
+  "palette": [
+    {
+      "title": "Verify: run lint and tests",
+      "command": "verify.run",
+      "group": "Dreamcoder",
+      "words": "test lint check verify"
+    },
+    {
+      "title": "Verify: toggle auto-verify",
+      "command": "verify.auto",
+      "group": "Dreamcoder",
+      "words": "auto verify test agent"
+    }
+  ]
+}
