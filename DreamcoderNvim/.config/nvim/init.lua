@@ -31,8 +31,23 @@ do
   end
 
   if not loaded then
+    -- Standalone Neovim 0.12+ defaults when Gentleman.Dots is absent.
+    vim.g.mapleader = vim.g.mapleader or " "
+    vim.g.maplocalleader = vim.g.maplocalleader or "\\"
+    vim.opt.number = true
+    vim.opt.relativenumber = true
+    vim.opt.termguicolors = true
+    vim.opt.clipboard = "unnamedplus"
+    vim.opt.undofile = true
+    vim.opt.signcolumn = "yes"
+    vim.opt.ignorecase = true
+    vim.opt.smartcase = true
+    vim.opt.updatetime = 250
+    vim.opt.timeoutlen = 1000
+    vim.opt.ttimeoutlen = 0
+    vim.diagnostic.config({ virtual_text = true, severity_sort = true })
     vim.notify(
-      "Gentleman.Dots init.lua not found (set GENTLEMAN_DOTS_DIR or link ~/Gentleman.Dots). Loading Dreamcoder colorscheme only.",
+      "Gentleman.Dots init.lua not found (set GENTLEMAN_DOTS_DIR or link ~/Gentleman.Dots). Loaded Dreamcoder standalone defaults.",
       vim.log.levels.WARN
     )
   end
@@ -60,17 +75,34 @@ do
   end
 end
 
--- Keep Gentleman.Dots UI plugins aligned with the active Dreamcoder theme.
+-- Keep lualine aligned with the active Dreamcoder theme without redundant setup.
+local function sync_lualine_theme()
+  local ok_lualine, lualine = pcall(require, "lualine")
+  if not ok_lualine then
+    return
+  end
+  local target = vim.g.dreamcoder_lualine_theme or "auto"
+  local cfg = lualine.get_config()
+  cfg.options = cfg.options or {}
+  if cfg.options.theme ~= target then
+    cfg.options.theme = target
+    lualine.setup(cfg)
+  end
+end
+
+local dc_group = vim.api.nvim_create_augroup("DreamcoderThemeSync", { clear = true })
 vim.api.nvim_create_autocmd("User", {
+  group = dc_group,
   pattern = "VeryLazy",
-  callback = function()
-    -- Replace Gentleman's hardcoded dark lualine theme with Dreamcoder's token theme.
-    local ok_lualine, lualine = pcall(require, "lualine")
-    if ok_lualine then
-      local cfg = lualine.get_config()
-      cfg.options = cfg.options or {}
-      cfg.options.theme = vim.g.dreamcoder_lualine_theme or "auto"
-      lualine.setup(cfg)
-    end
-  end,
+  callback = sync_lualine_theme,
 })
+vim.api.nvim_create_autocmd("ColorScheme", {
+  group = dc_group,
+  pattern = "dreamcoder*",
+  callback = sync_lualine_theme,
+})
+
+vim.api.nvim_create_user_command("DreamcoderReload", function()
+  vim.cmd.colorscheme("dreamcoder")
+  sync_lualine_theme()
+end, { desc = "Reload active Dreamcoder dark/light colorscheme and lualine theme" })
