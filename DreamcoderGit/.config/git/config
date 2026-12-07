@@ -4,7 +4,7 @@
 # ╚══════════════════════════════════════════════════════════════════════════════╝
 
 [core]
-    pager = less -RFX
+    pager = delta
 
 [interactive]
     diffFilter = delta --color-only
@@ -32,6 +32,18 @@
 
 [pull]
     rebase = false
+
+[fetch]
+    prune = true
+
+[branch]
+    sort = -committerdate
+
+[rebase]
+    autoStash = true
+
+[rerere]
+    enabled = true
 
 [push]
     autoSetupRemote = true

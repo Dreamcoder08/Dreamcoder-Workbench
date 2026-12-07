@@ -1,5 +1,9 @@
-// Zellij configuration for Dreamcoder OS
-// https://github.com/dreamcoder08/dreamcoder-dots
+// Zellij configuration for Dreamcoder Workbench
+// https://github.com/Dreamcoder08/Dreamcoder-Workbench
+
+default_mode "locked"
+session_serialization true
+scrollback_editor "nvim"
 
 env {
     CARGO_INCREMENTAL "0"

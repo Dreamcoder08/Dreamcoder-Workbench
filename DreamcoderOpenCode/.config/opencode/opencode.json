@@ -507,13 +507,9 @@
     },
     "eslint": {
       "command": [
-        "eslint",
-        "--format",
-        "json"
+        "vscode-eslint-language-server",
+        "--stdio"
       ],
-      "env": {
-        "VSCODE_ESLINT": "0"
-      },
       "extensions": [
         ".ts",
         ".tsx",
@@ -527,8 +523,7 @@
         "gopls"
       ],
       "env": {
-        "GOFLAGS": "-tags=debug",
-        "PATH": "/home/dreamcoder08/go/bin:/usr/local/bin:/usr/bin:/bin"
+        "GOFLAGS": "-tags=debug"
       },
       "extensions": [
         ".go"
@@ -565,7 +560,7 @@
     "oxlint": {
       "command": [
         "oxlint",
-        "--dsp"
+        "--lsp"
       ],
       "extensions": [
         ".ts",
@@ -579,18 +574,6 @@
         ".vue",
         ".astro",
         ".svelte"
-      ]
-    },
-    "pyright": {
-      "command": [
-        "pyright-langserver",
-        "--stdio"
-      ],
-      "env": {
-        "PYRIGHT_DISABLE_VERSION_CHECK": "true"
-      },
-      "extensions": [
-        ".py"
       ]
     },
     "ruby-lsp": {

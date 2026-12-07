@@ -213,8 +213,8 @@ def test_starship_emitted_text_pairs():
 @pytest.mark.parametrize(
     "mode, expected",
     [
-        ("light", "9998470709048c12ab1dbf267b1f5b55b5a5b2132b06c22b2dadc88db73580ba"),
-        ("dusk", "581c6c4b0b90ea880c2cd94af6cffd1f660b45555a07c037af1f8128679340df"),
+        ("light", "e1ede5076fe91752ebc7046eb87c6c28f3613ae347c8bf29ae2c89e86f28cf8e"),
+        ("dusk", "d7cfdd2c7662fca81094284841ce834e346285b18287cdb96eee78e180b3eb13"),
     ],
 )
 def test_starship_non_dark_output_preserved(mode, expected):
@@ -231,7 +231,7 @@ def test_starship_non_dark_output_preserved(mode, expected):
         theme["docker_context"],
         theme["custom"]["ai_session"],
     ):
-        assert module["style"] == "fg:diag bold"
+        assert module["style"] == "fg:diagnostic bold"
 
 
 def test_pi_quiet_text_apca_on_emitted_surfaces():

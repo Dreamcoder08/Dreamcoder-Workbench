@@ -34,11 +34,7 @@ fi
 # bat (better cat)
 command -v bat &>/dev/null && alias cat='bat --paging=never'
 
-# fd (better find)
-command -v fd &>/dev/null && alias find='fd'
-
-# rg (better grep)
-command -v rg &>/dev/null && alias grep='rg'
+# Keep POSIX find/grep/sed intact; invoke fd, rg, and sd directly.
 
 # zoxide (better cd)
 command -v zoxide &>/dev/null && alias cd='z' && alias cdi='zi'
@@ -48,7 +44,6 @@ command -v procs &>/dev/null && alias ps='procs'
 command -v btm &>/dev/null && alias top='btm'
 command -v dua &>/dev/null && alias du='dua'
 command -v duf &>/dev/null && alias df='duf'
-command -v sd &>/dev/null && alias sed='sd'
 command -v tldr &>/dev/null && alias help='tldr'
 
 ## ─── Quick navigation ─────────────────────────────────
@@ -60,7 +55,7 @@ alias docs='cd "${DREAMCODER_DOTS_DIR:-$HOME/Documents/PROYECTOS/dreamcoder08/dr
 
 ## ─── Extract function ─────────────────────────────────
 extract() {
-  if [ $# -eq 0 ]; then
+  if [[ $# -eq 0 ]]; then
     echo "Usage: extract <archive> [output_dir]"
     return 1
   fi
