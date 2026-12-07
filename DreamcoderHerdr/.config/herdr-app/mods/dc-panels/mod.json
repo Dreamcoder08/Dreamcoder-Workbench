@@ -1,4 +1,24 @@
 {
   "place": "none",
-  "title": "Dreamcoder panels"
+  "title": "Dreamcoder panels",
+  "palette": [
+    {
+      "title": "Show Pull requests panel",
+      "command": "dc-panels.panel-prs",
+      "group": "Dreamcoder",
+      "words": "pr github ci checks"
+    },
+    {
+      "title": "Show Flow metrics panel",
+      "command": "dc-panels.panel-flow",
+      "group": "Dreamcoder",
+      "words": "flow metrics lead time"
+    },
+    {
+      "title": "Show Files panel",
+      "command": "dc-panels.panel-files",
+      "group": "Dreamcoder",
+      "words": "files tree explorer"
+    }
+  ]
 }

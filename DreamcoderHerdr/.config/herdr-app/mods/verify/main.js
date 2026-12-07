@@ -5,7 +5,7 @@
 // auto-verify: it then runs by itself whenever one of its agents finishes.
 import { View, div } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, panes, focused, exec, readTextFile, theme, notify, run, nextCommand, agents } from "herdr";
+import { checking, spaces, panes, focused, exec, hc, readTextFile, theme, notify, run, nextCommand, agents, window } from "herdr";
 import { detectVerify, elapsed, finishedAgents, parseMakeTargets, shouldAutoVerify } from "./detect.js";
 
 const ANSI = /\u001b\[[0-9;]*m/g;
@@ -36,6 +36,7 @@ export default class Verify extends View {
     for (const r of Object.values(this.runs)) if (r.state === "fail" && r.code == null) r.state = "stopped";
     try { this.auto = new Set(JSON.parse(localStorage.getItem("auto") ?? "[]")); } catch { this.auto = new Set(); }
     this.statuses = Object.fromEntries(agents().map((a) => [a.address, a.status]));
+    if (checking()) return;
     cx.timer.every(POLL_MS, (cx) => this.poll(cx));
     cx.spawn(async (cx) => {
       for (;;) {
@@ -82,8 +83,8 @@ export default class Verify extends View {
         const found = await planFor(root);
         if (!found) return notify({ title: "Verify: nothing to run", body: "Add a .herdr/verify file with the command.", level: "warning" });
         const name = termName(space.id);
-        await exec("hc", ["rm", name]).catch(() => {});
-        const r = await exec("hc", ["run", "--bg", "--json", "--no-parent", "--no-notify", "--name", name,
+        await hc(["rm", name]).catch(() => {});
+        const r = await hc(["run", "--bg", "--json", "--no-parent", "--no-notify", "--name", name,
           "--label", "dreamcoder=verify", "--cwd", root, "--", "bash", "-c", found.command]);
         if (r.code !== 0) throw new Error(r.stderr.trim().split("\n")[0] || `hc run exited ${r.code}`);
         this.runs[space.id] = { state: "running", name, root, label: found.label, space: space.name, started: Date.now(), auto: Boolean(target?.auto) };
@@ -96,15 +97,16 @@ export default class Verify extends View {
   }
 
   poll(cx) {
-    this.watchAgents(cx);
     const running = Object.entries(this.runs).filter(([, r]) => r.state === "running");
+    if (window()?.visible === false && !running.length && !this.auto.size) return;
+    this.watchAgents(cx);
     if (!running.length) return;
     if (this.polling) return;
     this.polling = true;
     cx.spawn(async (cx) => {
       try {
         for (const [id, r] of running) {
-          const g = await exec("hc", ["get", r.name, "--json"]).catch(() => null);
+          const g = await hc(["get", r.name, "--json"]).catch(() => null);
           if (!g || g.code !== 0) { Object.assign(r, { state: "error", finished: Date.now() }); continue; }
           const t = JSON.parse(g.stdout.replace(ANSI, ""));
           if (t.state !== "finished") continue;

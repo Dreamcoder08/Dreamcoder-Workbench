@@ -29,6 +29,7 @@
     "blocked": "#795700",
     "working": "#125F94",
     "idle": "#5E574F",
+    "unknown": "#5E574F",
     "selection": "#8B440C33"
   }
 }

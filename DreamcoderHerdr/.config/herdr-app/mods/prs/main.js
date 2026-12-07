@@ -2,7 +2,7 @@
 // Click a PR to expand its checks; click a check to open its CI logs.
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { spaces, panes, focused, exec, theme, notify, nextCommand, home } from "herdr";
+import { checking, spaces, panes, focused, exec, theme, notify, nextCommand, home, run, window } from "herdr";
 import { checkState, parseGhJson, prSize, REVIEWABLE_LINES, rollup } from "./ci.js";
 
 const FIELDS = "number,title,url,isDraft,headRefName,author,reviewDecision,statusCheckRollup,additions,deletions";
@@ -19,10 +19,16 @@ const REVIEW = { APPROVED: ["Approved", "done"], CHANGES_REQUESTED: ["Changes", 
 export default class Prs extends View {
   init(_props, cx) {
     this.prs = []; this.open = new Set(); this.error = null; this.repo = null;
+    this.handle = cx.focus_handle();
+    if (checking()) return;
     this.refresh(cx);
-    cx.timer.every(REFRESH_MS, (cx) => this.refresh(cx));
+    cx.timer.every(REFRESH_MS, (cx) => { if (window()?.visible !== false) this.refresh(cx); });
     cx.spawn(async (cx) => {
-      for (;;) if ((await nextCommand()) === "refresh") this.refresh(cx, true);
+      for (;;) {
+        const command = await nextCommand();
+        if (command === "refresh") this.refresh(cx, true);
+        else if (command === "focus") this.handle.focus();
+      }
     });
   }
 
@@ -118,6 +124,11 @@ export default class Prs extends View {
       .when(Boolean(this.error), (el) => el.child(div().px(8).py(6).text_color(t.blocked).child(this.error)))
       .when(!this.error && !this.busy && !this.prs.length, (el) => el.child(div().px(8).py(6).text_color(t.dim).child("No open pull requests")))
       .children(this.prs.map((p) => this.row(p, t)));
-    return v_flex().id("prs").size_full().bg(t.surface).text_size(12.5).child(header).child(body);
+    return v_flex().id("prs").track_focus(this.handle)
+      .on_key_down((e, cx) => {
+        if (e.key === "r") { this.refresh(cx, true); cx.stop_propagation(); }
+        else if (e.key === "h" || e.key === "left" || e.key === "escape") { run("pane.go", { direction: "left" }); cx.stop_propagation(); }
+      })
+      .size_full().bg(t.surface).text_size(12.5).child(header).child(body);
   }
 }

@@ -33,13 +33,17 @@ def write_if_changed(path: Path, content: str, *, replace_symlink: bool = False)
     path.parent.mkdir(parents=True, exist_ok=True)
     if replace_symlink:
         # Replace the directory entry, never the repository variant behind a link.
-        with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as stream:
-            temporary = Path(stream.name)
-            stream.write(content)
+        temporary: Path | None = None
         try:
+            with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as stream:
+                temporary = Path(stream.name)
+                stream.write(content)
+                stream.flush()
+                os.fsync(stream.fileno())
             temporary.replace(path)
         finally:
-            temporary.unlink(missing_ok=True)
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
     else:
         path.write_text(content)
     return True

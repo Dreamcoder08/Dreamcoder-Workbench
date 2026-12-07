@@ -1,1 +1,18 @@
-{ "place": "none", "title": "Needs you" }
+{
+  "place": "none",
+  "title": "Needs you",
+  "palette": [
+    {
+      "title": "Jump to agent needing you",
+      "command": "needs-you.jump",
+      "group": "Dreamcoder",
+      "words": "blocked agent attention jump"
+    },
+    {
+      "title": "Toggle squad overview",
+      "command": "needs-you.squad",
+      "group": "Dreamcoder",
+      "words": "squad agents overview"
+    }
+  ]
+}

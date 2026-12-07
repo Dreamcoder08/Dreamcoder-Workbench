@@ -1,6 +1,41 @@
 {
   "id": "root",
+  "title": "Gentle Shell",
   "type": "row",
+  "options": {
+    "pane_gaps": {
+      "kind": "choice",
+      "label": "Pane gaps",
+      "description": "Space between split panes.",
+      "default": "8",
+      "choices": [
+        { "value": "0", "label": "Off" },
+        { "value": "4", "label": "4" },
+        { "value": "8", "label": "8" },
+        { "value": "12", "label": "12" }
+      ],
+      "set": {
+        "0": { "main": { "content": { "pane": { "gap": 0 } } } },
+        "4": { "main": { "content": { "pane": { "gap": 4 } } } },
+        "12": { "main": { "content": { "pane": { "gap": 12 } } } }
+      }
+    },
+    "unfocused_veil": {
+      "kind": "choice",
+      "label": "Unfocused veil",
+      "description": "Dim inactive panes in splits.",
+      "default": "subtle",
+      "choices": [
+        { "value": "off", "label": "Off" },
+        { "value": "subtle", "label": "Subtle" },
+        { "value": "medium", "label": "Medium" }
+      ],
+      "set": {
+        "off": { "main": { "content": { "pane": { "veil": 0 } } } },
+        "medium": { "main": { "content": { "pane": { "veil": 0.25 } } } }
+      }
+    }
+  },
   "titlebar": "none",
   "traffic_lights": [
     14,
@@ -17,7 +52,9 @@
   ],
   "divider": {
     "width": 1,
-    "color": "border"
+    "color": "border",
+    "hover": "accent",
+    "active": "accent"
   },
   "children": [
     {
@@ -149,6 +186,8 @@
                       "radius": 10,
                       "background": "background",
                       "lone": true,
+                      "focus_lone": false,
+                      "veil": 0.15,
                       "border": {
                         "width": 1,
                         "color": "border"
@@ -163,7 +202,8 @@
                         },
                         "height": 40,
                         "position": "top",
-                        "reveal": "always"
+                        "reveal": "always",
+                        "program_background": true
                       }
                     }
                   },
@@ -213,7 +253,10 @@
                       "id": "files",
                       "type": "block",
                       "content": {
-                        "mod": "files"
+                        "mod": "files",
+                        "props": {
+                          "bare": true
+                        }
                       }
                     },
                     {

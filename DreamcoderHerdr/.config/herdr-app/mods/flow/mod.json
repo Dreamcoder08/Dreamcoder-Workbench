@@ -1,1 +1,13 @@
-{ "place": "none", "title": "Flow" }
+{
+  "place": "none",
+  "title": "Flow",
+  "focusable": true,
+  "palette": [
+    {
+      "title": "Refresh Flow metrics",
+      "command": "flow.refresh",
+      "group": "Dreamcoder",
+      "words": "flow metrics refresh"
+    }
+  ]
+}

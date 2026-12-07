@@ -3,7 +3,7 @@
 // 400. The branch, machine and agent count stay as the shipped bar showed them.
 import { View, div, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, panes, focused, agents, exec, readTextFile, theme, run, window, keys, props } from "herdr";
+import { checking, spaces, panes, focused, agents, exec, readTextFile, theme, run, window, keys, props } from "herdr";
 import { BASES, READ, REVIEWABLE_LINES, budget, countLines, label, parseLog, parseNumstat, parseStatus } from "./budget.js";
 
 const REFRESH_MS = 15000;
@@ -23,8 +23,9 @@ export default class Status extends View {
     this.value = null;
     this.slices = [];
     this.busy = false;
+    if (checking()) return;
     this.refresh(cx);
-    cx.timer.every(REFRESH_MS, (cx) => this.refresh(cx));
+    cx.timer.every(REFRESH_MS, (cx) => { if (window()?.visible !== false) this.refresh(cx); });
   }
 
   // The branch base this repo works from, or null when it has none of them.
@@ -114,7 +115,7 @@ export default class Status extends View {
 
   render(cx) {
     // A space switch must show its own repo at once, not on the next tick.
-    if (JSON.stringify(location()) !== this.context) this.refresh(cx);
+    if (!checking() && JSON.stringify(location()) !== this.context) this.refresh(cx);
 
     const t = theme();
     const space = spaces().find((s) => s.active);

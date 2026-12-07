@@ -271,7 +271,22 @@ folded into it. The cockpit adds:
 | `alt-s` | **Dispatch** an agent: type a task, pick Claude Code or an explorer, reviewer or verifier role. Claude Code defaults to a new worktree (`hwt`) on a branch derived from the task. Warns from the fourth working agent. |
 | `alt-b` | Toggle the **Files** panel |
 | `alt-x` | Hide or show the whole right column |
+| `alt-n` | Jump to the next blocked agent needing attention (`needs-you.jump`) |
+| `alt-a` | Toggle the **Needs you** squad overview (`needs-you.squad`) |
 | `alt-c` | Switch to the `gentle-shell` layout (`alt-m` is Herdr's `main`) |
+| `ctrl-shift-f` | In-terminal search bar (`terminal.search`, inside focused terminal) |
+| `ctrl-shift-a` | Select all terminal text (`terminal.select_all`, inside focused terminal) |
+| `ctrl-alt-arrows` | Resize focused pane from the keyboard (`pane.resize`) |
+| `alt-f2` | Rename focused pane (`pane.rename`, alongside `f2` tab and `shift-f2` space) |
+| `alt-shift-[` / `]` | Move focused tab left or right (`tab.move`) |
+
+All cockpit actions are also registered in the command palette (`ctrl-shift-p`)
+under the **Dreamcoder** group. `prs` and `flow` opt into `"focusable": true`
+so `pane.go` (`alt-h/j/k/l`) can focus them (`r` refreshes, `h`/`left`/`Esc`
+returns to the terminal). `gentle-shell` also exposes **Pane gaps** and
+**Unfocused veil** under **Settings › Look**. Because `keys.json` is
+customized, Herdr never injects new upstream default bindings on upgrade; add
+new defaults manually when upgrading `herdr-app` (current baseline: **v0.1.20**).
 
 The right column is a stack whose default child is the Gentle **inspector**
 (changes, todo, agents, jobs, review, session). **Files**, **PRs** and
@@ -300,11 +315,18 @@ scripts, `python3 -m pytest -q`, `go vet ./... && go test ./...`, or
 
 Mods live in `mods/<name>/`. Write `mod.json` with `"place": "none"` before
 `main.js`: the first time Herdr sees a mod folder without it, it docks the mod
-into the shown layout. Pure helpers (`mods/prs/ci.js`, `mods/verify/detect.js`,
-`mods/dispatch/plan.js`, `mods/flow/stats.js`, `mods/dc-status/budget.js`) are
-tested with `node --test tests/herdr_mods/*.test.mjs`,
+into the shown layout. Guard `exec`, `hc`, `readTextFile`, and timers with
+`if (checking()) return;` so `herdr-app check` runs without side effects, pause
+polling timers while `window()?.visible === false`, and never name a dismiss
+helper `close()` on a `View` subclass (`View.close(cx)` is Herdr's teardown
+hook). Pure helpers (`mods/prs/ci.js`, `mods/verify/detect.js`,
+`mods/dispatch/plan.js`, `mods/flow/stats.js`, `mods/dc-status/budget.js`,
+`mods/dc-engram/recall.js`) are tested with `node --test tests/herdr_mods/*.test.mjs`,
 which `tests/test_herdr_mods_node.py` runs in the Python suite. Validate a mod
-with `herdr-app check ~/.config/herdr-app/mods/<name>`.
+with `herdr-app check ~/.config/herdr-app/mods/<name>` and capture UI frames
+with `herdr-app shot`. Local setup notes for agents live in
+`DreamcoderHerdr/.config/herdr-app/AGENTS.local.md` (never overwritten by
+Herdr).
 
 A mod cannot import files from another mod's folder (`herdr-app check` rejects
 it), so a shared one-liner such as `parseGhJson` is repeated per mod and its
@@ -318,13 +340,16 @@ MIT, vendored at `95179bd6db8e4eaa2fe22440e35e5512759f89c0`). It shows each
 Gentle Shell session as a chat with the TUI sidebar beside it: header, usage,
 todo, subagents, jobs, changes, review and permission modes.
 
-Only the colours differ from upstream. The layout selects the generated
-`dreamcoder-shell-dark` / `dreamcoder-shell-light` themes, and
-`./scripts/dreamcoder sync` rewrites the colour tables of every
-`mods/gentle-*/tokens.js` from `DreamcoderThemes/dreamcoder/tokens.json`
-(`src/dreamcoder_theme/renderers_gentle_shell.py`). Never edit those hex
-values by hand; `tests/test_gentle_shell_theme.py` fails on a stale or pink
-`tokens.js` and on text below 4.5:1.
+Only the colours differ from upstream. `./scripts/dreamcoder sync` generates
+both `dreamcoder-{dark,light}.json` (for `settings.json` and the shipped `main`
+layout, via `src/dreamcoder_theme/renderers_herdr.py`) and
+`dreamcoder-shell-{dark,light}.json` (for `gentle-shell`, via
+`src/dreamcoder_theme/renderers_gentle_shell.py`), and rewrites the colour
+tables of every `mods/gentle-*/tokens.js` from
+`DreamcoderThemes/dreamcoder/tokens.json`. Never edit those hex
+values by hand; `tests/test_herdr_app_theme.py`, `tests/test_gentle_shell_theme.py`, and
+`scripts/verify-repo-sync.py` fail on stale or unmapped colours, invalid JSON,
+or text below 4.5:1.
 
 | Key (in this layout) | Action |
 |-----|--------|

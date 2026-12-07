@@ -4,7 +4,7 @@
 // Esc closes. Opened with `mod.open:dispatch`.
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
-import { agents, closeOverlay, exec, focused, home, notify, panes, props, readTextFile, run, spaces, theme } from "herdr";
+import { agents, checking, closeOverlay, exec, focused, home, notify, panes, props, readTextFile, run, spaces, theme } from "herdr";
 import { branchFor, ceilingWarning, launchFor } from "./plan.js";
 
 const ROLES = [
@@ -27,11 +27,11 @@ export default class Dispatch extends View {
     this.input.on("change", (_e, cx) => { this.task = this.input.value(); cx.notify(); });
     this.input.on("submit", (_e, cx) => this.launch(cx));
     this.input.focus();
-    cx.timer.after(600, () => this.input.focus());
+    if (!checking()) cx.timer.after(600, () => this.input.focus());
     this.handle = cx.focus_handle();
   }
 
-  close() { closeOverlay(props()?.overlay); }
+  dismiss() { closeOverlay(props()?.overlay); }
 
   launch(cx) {
     const task = this.task.trim();
@@ -57,7 +57,7 @@ export default class Dispatch extends View {
         }
         const warning = ceilingWarning(agents().filter((a) => a.status === "working").length);
         if (warning) notify({ title: "Squad at its ceiling", body: warning, level: "warning" });
-        this.close();
+        this.dismiss();
         run("tab.new", { name, folder, argv: plan.argv, task: plan.task });
       } catch (e) {
         notify({ title: "Dispatch failed", body: String(e?.message || e), level: "error" });
@@ -77,7 +77,7 @@ export default class Dispatch extends View {
     };
     const target = this.worktree ? `new worktree · ${branchFor(this.task)}` : "current folder";
     return v_flex().id("dispatch").track_focus(this.handle)
-      .on_key_down((e, cx) => { if (e.key === "escape") { this.close(); cx.stop_propagation(); } })
+      .on_key_down((e, cx) => { if (e.key === "escape") { this.dismiss(); cx.stop_propagation(); } })
       .w_full().min_h(0).p(18).gap(12).bg(t.popover).text_color(t.foreground)
       .child(h_flex().items_center()
         .child(div().flex_1().text_size(15).font_semibold().child("Dispatch an agent"))

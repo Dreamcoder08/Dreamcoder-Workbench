@@ -4,7 +4,7 @@
 // Measure instead of trusting the feeling of speed.
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { spaces, panes, focused, exec, theme, nextCommand, home } from "herdr";
+import { checking, spaces, panes, focused, exec, theme, nextCommand, home, run, window } from "herdr";
 import { duration, flowStats, largestPrs, parseGhJson } from "./stats.js";
 
 const DAYS = 14;
@@ -20,10 +20,18 @@ function location() {
 export default class Flow extends View {
   init(_props, cx) {
     this.stats = null; this.largest = []; this.error = null; this.repo = null;
+    this.handle = cx.focus_handle();
+    if (checking()) return;
     this.refresh(cx);
-    cx.timer.every(REFRESH_MS, (cx) => this.refresh(cx));
-    cx.timer.every(5000, (cx) => { if (JSON.stringify(location()) !== this.context) this.refresh(cx); });
-    cx.spawn(async (cx) => { for (;;) if ((await nextCommand()) === "refresh") this.refresh(cx); });
+    cx.timer.every(REFRESH_MS, (cx) => { if (window()?.visible !== false) this.refresh(cx); });
+    cx.timer.every(5000, (cx) => { if (window()?.visible !== false && JSON.stringify(location()) !== this.context) this.refresh(cx); });
+    cx.spawn(async (cx) => {
+      for (;;) {
+        const command = await nextCommand();
+        if (command === "refresh") this.refresh(cx);
+        else if (command === "focus") this.handle.focus();
+      }
+    });
   }
 
   refresh(cx) {
@@ -83,6 +91,11 @@ export default class Flow extends View {
           .child(div().flex_none().px(5).rounded(4).text_size(10.5)
             .when(p.over, (el) => el.bg(t.blocked + "26").font_semibold())
             .text_color(p.over ? t.blocked : t.muted).child(`±${p.label}`)))));
-    return v_flex().id("flow").size_full().bg(t.surface).text_size(12.5).child(header).child(body);
+    return v_flex().id("flow").track_focus(this.handle)
+      .on_key_down((e, cx) => {
+        if (e.key === "r") { this.refresh(cx); cx.stop_propagation(); }
+        else if (e.key === "h" || e.key === "left" || e.key === "escape") { run("pane.go", { direction: "left" }); cx.stop_propagation(); }
+      })
+      .size_full().bg(t.surface).text_size(12.5).child(header).child(body);
   }
 }

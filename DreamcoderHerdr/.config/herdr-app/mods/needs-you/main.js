@@ -4,7 +4,7 @@
 
 import { View, div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { agents, exec, focused, nextCommand, notify, placement, run, theme } from "herdr";
+import { agents, checking, exec, focused, nextCommand, notify, placement, run, theme } from "herdr";
 
 const WIDTH = 240;
 const ROW = 30;
@@ -56,6 +56,7 @@ async function squad() {
 
 export default class NeedsYou extends View {
   init(_props, cx) {
+    if (checking()) return;
     cx.spawn(async () => {
       for (;;) {
         const command = await nextCommand();
