@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import tomllib
@@ -70,6 +71,30 @@ class TestWriteIfChanged:
         path = tmp_path / "empty.txt"
         assert write_if_changed(path, "") is False
         assert not path.exists()
+
+    def test_replace_symlink_fsyncs_before_replace(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Atomic replacement flushes and fsyncs the temp file before renaming."""
+        path = tmp_path / "ownership.json"
+        events: list[str] = []
+        real_fsync = os.fsync
+        real_replace = Path.replace
+
+        def tracked_fsync(fd: int) -> None:
+            events.append("fsync")
+            real_fsync(fd)
+
+        def tracked_replace(self: Path, target: Path) -> Path:
+            events.append("replace")
+            return real_replace(self, target)
+
+        monkeypatch.setattr(os, "fsync", tracked_fsync)
+        monkeypatch.setattr(Path, "replace", tracked_replace)
+
+        assert write_if_changed(path, '{"version": 1}', replace_symlink=True) is True
+        assert events == ["fsync", "replace"]
+        assert path.read_text() == '{"version": 1}\n'
 
 
 class TestValidStarship:
