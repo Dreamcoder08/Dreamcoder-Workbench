@@ -1,0 +1,10 @@
+{
+  "place": "none",
+  "title": "Dreamcoder links",
+  "link_handlers": [
+    {
+      "kind": "file",
+      "pattern": ".+"
+    }
+  ]
+}

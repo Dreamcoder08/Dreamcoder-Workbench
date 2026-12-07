@@ -23,6 +23,9 @@ Run `./scripts/dreamcoder sync` (or `./scripts/dreamcoder light|dark`) from `dre
 - `prs` (`alt-p`), `flow` (`alt-o`): focusable (`"focusable": true`) right-column panels (`r` refreshes, `h`/`left`/`Esc` returns to terminal).
 - `dc-panels` (`alt-b`), `dc-status`: right-column switcher and 400-line work-unit budget bar.
 - `needs-you` (`alt-n` / `alt-a`): blocked-agent jump and squad overview.
+- `dc-links` (`link_handlers` in `gentle-shell.json`): opens local `file:line(:col)` Ctrl+clicks directly in Neovim (`pane.split`), passing media/remote paths through.
+- `dc-copy` (`ctrl-shift-space` in terminal): keyboard-only Vim copy mode (`h/j/k/l`, `ctrl-u/d`, `g/G`, `0/$`, `v/V/w`, `y` yank, `Esc`/`q` cancel).
+- Direct agent jumps: `alt-shift-1`..`alt-shift-9` (`agent.select:1..9`).
 
 All cockpit actions are registered under the `"Dreamcoder"` group in `ctrl-shift-p` (Command Palette).
 
