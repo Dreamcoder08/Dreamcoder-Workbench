@@ -26,9 +26,8 @@ if status is-interactive
     # function's DREAMCODER_DOTS_DIR-aware lookup is what runs)
     abbr -a gdots "cd $HOME/Gentleman.Dots"
 
-    # Tools
+    # Tools (y is a fish function in functions/y.fish using yazi --cwd-file)
     abbr -a lg lazygit
-    abbr -a y yazi
     abbr -a cat "bat --paging=never"
 
     # Listings — abbreviations shadow the icon aliases in

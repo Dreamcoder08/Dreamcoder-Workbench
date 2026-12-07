@@ -21,7 +21,7 @@
 
   // ── Workspaces (Taskbar) ──────────────────────────────────────────
   "hyprland/workspaces": {
-    "format": "{icon}",
+    "format": "{icon} {windows}",
     "format-icons": {
       "1": "一",
       "2": "二",
@@ -55,6 +55,7 @@
       "class<Slack>": "",
       "class<rofi>": "",
       "class<org.wezfurlong.wezterm>": "",
+      "class<com.mitchellh.ghostty>": "",
       "class<ghostty>": "",
       "title<.*nvim.*>": ""
     },
