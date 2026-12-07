@@ -223,6 +223,9 @@ class NvimReadabilityTest(unittest.TestCase):
         self.assertIn("GENTLEMAN_DOTS_DIR", init_lua)
         self.assertIn("vim.fn.filereadable", init_lua)
         self.assertIn("dreamcoder_lualine_theme", init_lua)
+        self.assertIn("DreamcoderReload", init_lua)
+        self.assertIn("vim.diagnostic.config", init_lua)
+        self.assertIn("ColorScheme", init_lua)
 
 
 if __name__ == "__main__":
