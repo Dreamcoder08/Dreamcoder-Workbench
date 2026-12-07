@@ -39,6 +39,8 @@ HERDR_APP_CUSTOM_MODS = (
     "flow",
     "dc-status",
     "dc-engram",
+    "dc-links",
+    "dc-copy",
 )
 DEPLOY_DIR = ROOT / "DreamcoderProfiles/deploy"
 DEPLOY_SCHEMA = DEPLOY_DIR / "deploy.schema.json"

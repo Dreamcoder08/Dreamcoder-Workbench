@@ -276,9 +276,12 @@ folded into it. The cockpit adds:
 | `alt-c` | Switch to the `gentle-shell` layout (`alt-m` is Herdr's `main`) |
 | `ctrl-shift-f` | In-terminal search bar (`terminal.search`, inside focused terminal) |
 | `ctrl-shift-a` | Select all terminal text (`terminal.select_all`, inside focused terminal) |
+| `ctrl-shift-space` | Open **Vim copy mode** (`dc-copy`, keyboard-only `h/j/k/l`, `v/V/w`, `y` yank) |
 | `ctrl-alt-arrows` | Resize focused pane from the keyboard (`pane.resize`) |
 | `alt-f2` | Rename focused pane (`pane.rename`, alongside `f2` tab and `shift-f2` space) |
 | `alt-shift-[` / `]` | Move focused tab left or right (`tab.move`) |
+| `alt-shift-1`…`9` | Jump directly to agent 1…9 in navigation order (`agent.select:1..9`) |
+| `Ctrl+click` on `file:line` | Open local code/text paths directly in Neovim at that line/column (`dc-links`) |
 
 All cockpit actions are also registered in the command palette (`ctrl-shift-p`)
 under the **Dreamcoder** group. `prs` and `flow` opt into `"focusable": true`
@@ -321,7 +324,8 @@ polling timers while `window()?.visible === false`, and never name a dismiss
 helper `close()` on a `View` subclass (`View.close(cx)` is Herdr's teardown
 hook). Pure helpers (`mods/prs/ci.js`, `mods/verify/detect.js`,
 `mods/dispatch/plan.js`, `mods/flow/stats.js`, `mods/dc-status/budget.js`,
-`mods/dc-engram/recall.js`) are tested with `node --test tests/herdr_mods/*.test.mjs`,
+`mods/dc-engram/recall.js`, `mods/dc-links/open.js`, `mods/dc-copy/keys.js`) are
+tested with `node --test tests/herdr_mods/*.test.mjs`,
 which `tests/test_herdr_mods_node.py` runs in the Python suite. Validate a mod
 with `herdr-app check ~/.config/herdr-app/mods/<name>` and capture UI frames
 with `herdr-app shot`. Local setup notes for agents live in

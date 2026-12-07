@@ -105,12 +105,15 @@ def test_no_key_targets_a_removed_layout_or_mod() -> None:
     assert keys["global"]["alt-b"] == "dc-panels.panel-files"
     assert keys["terminal"]["ctrl-shift-f"] == "terminal.search"
     assert keys["terminal"]["ctrl-shift-a"] == "terminal.select_all"
+    assert keys["terminal"]["ctrl-shift-space"] == "mod.open:dc-copy"
     assert keys["global"]["alt-f2"] == "pane.rename"
+    for index in range(1, 10):
+        assert keys["global"][f"alt-shift-{index}"] == f"agent.select:{index}"
 
 
 def test_custom_mods_follow_herdr_v0_1_20_lifecycle_rules() -> None:
     """Custom mods guard side effects with checking() and avoid View.close() collisions."""
-    for name in ("dispatch", "dc-engram"):
+    for name in ("dispatch", "dc-engram", "dc-copy"):
         src = (APP / "mods" / name / "main.js").read_text()
         assert "close() {" not in src
         assert "dismiss()" in src
@@ -122,6 +125,7 @@ def test_custom_mods_follow_herdr_v0_1_20_lifecycle_rules() -> None:
         "flow",
         "dc-status",
         "dc-engram",
+        "dc-copy",
         "verify",
     ):
         src = (APP / "mods" / name / "main.js").read_text()
@@ -129,6 +133,10 @@ def test_custom_mods_follow_herdr_v0_1_20_lifecycle_rules() -> None:
     for name in ("prs", "flow"):
         meta = json.loads((APP / "mods" / name / "mod.json").read_text())
         assert meta.get("focusable") is True
+    links_meta = json.loads((APP / "mods/dc-links/mod.json").read_text())
+    assert links_meta.get("link_handlers")
+    layout = json.loads((APP / "layouts/gentle-shell.json").read_text())
+    assert "dc-links" in layout.get("link_handlers", [])
 
 
 def test_gentle_shell_layout_declares_v0_1_20_look_options() -> None:

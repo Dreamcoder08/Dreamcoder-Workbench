@@ -2,6 +2,9 @@
   "id": "root",
   "title": "Gentle Shell",
   "type": "row",
+  "link_handlers": [
+    "dc-links"
+  ],
   "options": {
     "pane_gaps": {
       "kind": "choice",
