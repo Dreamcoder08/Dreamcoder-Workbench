@@ -4,7 +4,7 @@
 // Esc closes. Opened with `mod.open:dispatch`.
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
-import { agents, closeOverlay, exec, focused, home, notify, panes, props, readTextFile, run, spaces, theme } from "herdr";
+import { agents, checking, closeOverlay, exec, focused, home, notify, panes, props, readTextFile, run, spaces, theme } from "herdr";
 import { branchFor, ceilingWarning, launchFor } from "./plan.js";
 
 const ROLES = [
@@ -27,7 +27,7 @@ export default class Dispatch extends View {
     this.input.on("change", (_e, cx) => { this.task = this.input.value(); cx.notify(); });
     this.input.on("submit", (_e, cx) => this.launch(cx));
     this.input.focus();
-    cx.timer.after(600, () => this.input.focus());
+    if (!checking()) cx.timer.after(600, () => this.input.focus());
     this.handle = cx.focus_handle();
   }
 

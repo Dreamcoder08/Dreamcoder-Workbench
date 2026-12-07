@@ -114,9 +114,21 @@ def test_custom_mods_follow_herdr_v0_1_20_lifecycle_rules() -> None:
         src = (APP / "mods" / name / "main.js").read_text()
         assert "close() {" not in src
         assert "dismiss()" in src
-    for name in ("prs", "flow", "dc-status", "dc-engram", "verify"):
+    for name in (
+        "needs-you",
+        "dc-panels",
+        "dispatch",
+        "prs",
+        "flow",
+        "dc-status",
+        "dc-engram",
+        "verify",
+    ):
         src = (APP / "mods" / name / "main.js").read_text()
         assert "checking()" in src
+    for name in ("prs", "flow"):
+        meta = json.loads((APP / "mods" / name / "mod.json").read_text())
+        assert meta.get("focusable") is True
 
 
 @pytest.mark.parametrize("mode", ["dark", "light"])

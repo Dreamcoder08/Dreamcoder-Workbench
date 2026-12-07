@@ -4,7 +4,7 @@
 // using it again returns to the inspector, so the column is never empty.
 import { View, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { layout, nextCommand, run, theme } from "herdr";
+import { checking, layout, nextCommand, run, theme } from "herdr";
 
 const HOME = "inspector";
 const PANELS = [
@@ -31,6 +31,7 @@ function toggle(id) {
 
 export default class Panels extends View {
   init(_props, cx) {
+    if (checking()) return;
     cx.spawn(async () => {
       for (;;) {
         const command = await nextCommand();

@@ -1,6 +1,7 @@
 {
   "place": "none",
   "title": "Flow",
+  "focusable": true,
   "palette": [
     {
       "title": "Refresh Flow metrics",
