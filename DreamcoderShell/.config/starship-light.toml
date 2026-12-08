@@ -120,12 +120,12 @@ format = "[ $symbol $version]($style)"
 
 [python]
 symbol = "\uE73C"
-style = "fg:diag bold"
+style = "fg:diagnostic bold"
 format = "[ $symbol $version]($style)"
 
 [golang]
 symbol = "\uE627"
-style = "fg:diag bold"
+style = "fg:diagnostic bold"
 format = "[ $symbol $version]($style)"
 
 [rust]
@@ -137,10 +137,10 @@ format = "[ $symbol $version]($style)"
 command = "cat ~/.cache/dreamcoder/ai-session.state 2>/dev/null || echo ''"
 when = """test -f ~/.cache/dreamcoder/ai-session.state"""
 format = "[\uf5B5 $output]($style)"
-style = "fg:diag bold"
+style = "fg:diagnostic bold"
 
 [docker_context]
 symbol = "\uf308"
-style = "fg:diag bold"
+style = "fg:diagnostic bold"
 format = "[ $symbol $context]($style)"
 only_with_files = true
